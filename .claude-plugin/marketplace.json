@@ -1,25 +1,24 @@
 {
-  "name": "proficiently",
+  "name": "applicant",
   "owner": {
-    "name": "Proficiently",
-    "email": "zak@proficiently.com"
+    "name": "Applicant",
+    "email": "asad.jobanputra@royalcyber.com"
   },
   "metadata": {
     "description": "AI-powered job search, resume tailoring, and cover letter writing"
   },
   "plugins": [
     {
-      "name": "proficiently",
+      "name": "applicant",
       "source": {
-        "source": "github",
-        "repo": "proficientlyjobs/proficiently-claude-skills"
+        "source": "local",
+        "path": "/Users/asadjobanputra/Code/applicant-claude-skills"
       },
       "description": "AI-powered job search, resume tailoring, and cover letter writing",
-      "version": "1.0.0",
+      "version": "0.1.0-dev",
       "author": {
-        "name": "Proficiently"
+        "name": "Applicant"
       },
-      "repository": "https://github.com/proficientlyjobs/proficiently-claude-skills",
       "license": "MIT",
       "keywords": ["job-search", "resume", "cover-letter", "career"],
       "category": "productivity"

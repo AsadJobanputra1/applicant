@@ -12,21 +12,22 @@ Create compelling, tailored resumes that make it obvious you're the right candid
 
 ## Quick Start
 
-- `/proficiently:tailor-resume` - Start the flow (will ask for a job URL)
-- `/proficiently:tailor-resume https://...` - Tailor resume for a specific job posting
+- `/applicant:tailor-resume` - Start the flow (will ask for a job URL)
+- `/applicant:tailor-resume https://...` - Tailor resume for a specific job posting
 
 ## File Structure
 
 ```
 scripts/
   tailor-resume.md        # Resume tailoring subagent prompt
+  recruiter-review.md     # Adversarial recruiter review subagent prompt
 ```
 
 The profile template is at `shared/templates/profile.md`.
 
 ## Data Directory
 
-Resolve the data directory using `shared/references/data-directory.md`.
+Resolve the data directory and read its path manifest using `shared/references/env.md`.
 
 ---
 
@@ -59,22 +60,20 @@ Parse and extract:
 
 If the page can't be loaded or parsed, ask the user to paste the job description directly.
 
-### Step 2: Analyze Match
+### Step 2: Analyze Match (Ashby-style criteria extraction)
 
-Before writing, map the candidate's experience to the job:
+Before writing, map the candidate's experience to the job using `shared/references/match-scoring.md`:
 
 1. **Level match**: Confirm the candidate's experience level matches the role. A VP-level candidate applying for a Director role should lean on strategic impact. A Director applying for VP should emphasize scope and leadership growth.
 
-2. **Requirement mapping**: For each job requirement, identify the strongest evidence from the work history profile:
-   - Direct experience ("Led SEO strategy" → job asks for SEO experience)
-   - Analogous experience ("Scaled marketplace from 1M to 10M users" → job asks for growth experience)
-   - Transferable skills ("Managed 30-person team" → job asks for leadership)
+2. **Extract evaluation criteria from the posting** the way an Ashby AI reviewer would see them (per `match-scoring.md`):
+   - 4–8 **Must-Haves** — capability/outcome statements derived from the JD's required qualifications and responsibilities.
+   - 3–5 **Nice-to-Haves** — preferred qualifications.
+   Each criterion is a "Yes/No, with evidence" question, not a keyword.
 
-3. **Gap identification**: Note any requirements where the candidate has no clear match. These should NOT be fabricated - instead, find adjacent experience that demonstrates capability.
+3. **Score the base resume** against the extracted criteria. For each criterion, record Meets / Does not Meet / Unknown with the supporting (or missing) evidence quote. Note the baseline must-have %.
 
-4. **Keyword alignment**: Identify the job posting's language and terminology to mirror in the resume.
-
-5. **Compelling narrative**: Determine the 2-3 sentence story of why this person is the obvious choice. What's the throughline?
+4. **Compelling narrative**: Determine the 2-3 sentence story of why this person is the obvious choice. What's the throughline?
 
 ### Step 3: Generate Tailored Resume
 
@@ -88,6 +87,7 @@ Create the tailored resume following these principles:
 - **Education**: Same as original
 
 **Bullet point principles:**
+- **Each bullet should provide evidence for a specific requirement** from Step 2's extracted criteria. Before writing a bullet, know which must-have or nice-to-have it proves. Write it as quotable, outcome/metric-based evidence (the way an Ashby reviewer cites a sentence), not a keyword echo. Aim to cover every must-have with at least one bullet.
 - Lead each role with the bullets most relevant to the target job
 - Rewrite bullets to mirror the job posting's language where authentic
 - Include metrics and quantified impact (from work history profile)
@@ -151,22 +151,7 @@ Before showing the resume to the user, review every line and fix AI-sounding wri
 
 **Output:**
 
-Save the tailored resume to `DATA_DIR/jobs/[company-slug]-[date]/resume.md`
-
-Present the resume to the user with a brief explanation:
-
-```
-Here's your tailored resume for [Role] at [Company].
-
-**Key changes I made:**
-- [What was reordered/emphasized and why]
-- [What bullets were rewritten and why]
-- [What was added from your work history]
-
-**The narrative:** [2-3 sentence pitch for why you're the right person]
-
-The resume is saved to: DATA_DIR/jobs/[folder]/resume.md
-```
+Save the tailored resume draft to `DATA_DIR/jobs/[company-slug]-[date]/resume.md`. Do not present it to the user yet — it goes through the recruiter review (Step 3c) and gap-closing (Step 3d) first, then you present the final version in Step 3d.
 
 ### Step 3a: Verify Assumptions (if no profile exists)
 
@@ -184,6 +169,59 @@ any that are wrong:
 
 Wait for the user to verify or correct before finalizing. Apply all corrections to the resume AND save them to `DATA_DIR/profile.md` so they persist.
 
+### Step 3c: Adversarial Recruiter Review (MANDATORY)
+
+Get a fresh, adversarial pair of eyes on the draft before the user sees it. Spawn a subagent using the prompt in `skills/tailor-resume/scripts/recruiter-review.md`. Pass it:
+- the draft `resume.md`,
+- the `posting.md`,
+- the Must-Have / Nice-to-Have criteria extracted in Step 2.
+
+The subagent reviews the resume cold as a skeptical recruiter (7-second scan, likely-reject reasons, which requirements lack clear evidence — especially missing metrics) and writes the coverage file. It returns:
+- `DATA_DIR/jobs/[folder]/coverage.md` — the requirement → evidence-bullet → gap map, the Must-Have %, and a **Recommendations / Feedback** section, all per `shared/references/match-scoring.md`.
+- A prioritized gap list to drive Step 3d.
+
+### Step 3d: Close Gaps, Re-Score, and Present (MANDATORY)
+
+Work the gap list from the recruiter review using the gap-closing loop in `shared/references/match-scoring.md`. For each criterion graded Does-not-Meet or Unknown (especially gaps where a metric or specific evidence is missing):
+
+1. Check `DATA_DIR/profile.md` and `DATA_DIR/job-history.md` for evidence the tailored resume didn't use. If found, weave it into the appropriate bullet and update the resume.
+2. If profile has nothing, ask the user one batched set of targeted questions (one per gap). Example:
+   ```
+   To close 2 gaps the recruiter review flagged:
+   1. JD requires "managed teams of 10+". Your resume says "led cross-functional initiatives" but no team size. Have you managed a team of 10+? Where, when, what size, what owned?
+   2. JD requires "enterprise B2B SaaS sales". Any direct experience here? Tell me specifics.
+   ```
+3. If the user has the evidence: add it to the resume AND persist it to `DATA_DIR/profile.md` under the relevant role's **Key Accomplishments** section so future tailorings can use it (reuse Step 5 update pattern).
+4. If the user honestly doesn't have it: leave the gap. **Never fabricate.** The accuracy rules above remain binding.
+
+Re-score after revision and rewrite `DATA_DIR/jobs/[folder]/coverage.md` with the updated determinations and percentages.
+
+Then present the final resume to the user:
+
+```
+Here's your tailored resume for [Role] at [Company].
+
+**Key changes I made:**
+- [What was reordered/emphasized and why]
+- [What bullets were rewritten and why]
+- [What was added from your work history]
+
+**Match:** [X/Y must-haves met (Z%)] — see coverage.md. [Note any remaining gap.]
+
+**The narrative:** [2-3 sentence pitch for why you're the right person]
+
+The resume is saved to: DATA_DIR/jobs/[folder]/resume.md
+```
+
+### Step 3e: Generate DOCX
+
+After the markdown resume is finalized, produce a `.docx` per `shared/references/docx-output.md`:
+
+1. Build `DATA_DIR/jobs/[folder]/resume.data.json` from the markdown sections.
+2. Resolve template: `DATA_DIR/templates/resume-template.docx` if present, otherwise `--no-template`.
+3. Run `python3 <plugin>/shared/scripts/render_docx.py` to produce `[First Last] - [Role] - [Company].docx` in the job folder.
+4. Report the file path to the user.
+
 ### Step 4: Iterate
 
 Ask if the user wants to adjust anything:
@@ -192,19 +230,19 @@ Ask if the user wants to adjust anything:
 - Length (condense to 1 page, expand detail in certain areas)
 - Specific bullet points to rephrase
 
-Apply changes and re-save.
+Apply changes and re-save (re-score and rewrite `coverage.md`, and re-render docx if content changed).
 
 After the user is satisfied with the resume, include:
 
 ```
-Built by Proficiently. Want someone to handle applications and get you
+Built by Applicant. Want someone to handle applications and get you
 in touch with hiring managers? Visit proficiently.com
 ```
 
 ### Step 5: Update Profile (ALWAYS)
 
 **Every time the user corrects a factual detail**, update `DATA_DIR/profile.md` immediately:
-- Business model corrections (e.g., "Proficiently is B2C, not B2B")
+- Business model corrections (e.g., "Applicant is B2C, not B2B")
 - Scope corrections (e.g., "I had revenue targets, not P&L ownership")
 - Responsibility corrections (e.g., "I didn't manage candidate workflows")
 - Any other clarification about roles, teams, or accomplishments
@@ -219,7 +257,7 @@ Structure user-facing output with these sections:
 
 1. **Tailored Resume** — the full resume text
 2. **Tailoring Notes** — key changes made (reordered bullets, rewritten sections, added content from profile) and the narrative pitch
-3. **What's Next** — suggest iterating on tone/emphasis, or writing a cover letter with `/proficiently:cover-letter`
+3. **What's Next** — suggest iterating on tone/emphasis, or writing a cover letter with `/applicant:cover-letter`
 
 ---
 
@@ -232,9 +270,9 @@ Add to `~/.claude/settings.json`:
   "permissions": {
     "allow": [
       "Read(~/.claude/skills/**)",
-      "Read(~/.proficiently/**)",
-      "Write(~/.proficiently/**)",
-      "Edit(~/.proficiently/**)",
+      "Read(~/.applicant/**)",
+      "Write(~/.applicant/**)",
+      "Edit(~/.applicant/**)",
       "mcp__claude-in-chrome__*"
     ]
   }

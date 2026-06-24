@@ -12,10 +12,10 @@ Fill out job application forms on Greenhouse, Lever, and Workday using browser a
 
 ## Quick Start
 
-- `/proficiently:apply` - Start the flow (will ask for a job URL or use the most recent job)
-- `/proficiently:apply https://...` - Apply to a specific job posting
-- `/proficiently:apply last` - Apply using the most recent job folder
-- `/proficiently:apply current` - Fill the application form already open in the active browser tab
+- `/applicant:apply` - Start the flow (will ask for a job URL or use the most recent job)
+- `/applicant:apply https://...` - Apply to a specific job posting
+- `/applicant:apply last` - Apply using the most recent job folder
+- `/applicant:apply current` - Fill the application form already open in the active browser tab
 
 ## File Structure
 
@@ -26,7 +26,7 @@ scripts/
 
 ## Data Directory
 
-Resolve the data directory using `shared/references/data-directory.md`.
+Resolve the data directory and read its path manifest using `shared/references/env.md`.
 
 ---
 
@@ -145,19 +145,39 @@ The goal is to have everything ready before filling, so the user does minimal wo
 - If YES: the resume is already tailored for this role. Skip.
 - If NO: Run the tailor-resume skill inline. Follow the workflow in `skills/tailor-resume/SKILL.md` — use the job posting (already loaded), the original resume, and the work history profile to generate a tailored resume. Save to the job folder. Present it to the user for quick review before continuing.
 
+**Always produce a `.docx`** of the tailored resume per `shared/references/docx-output.md`. Skip if `[First Last] - [Role] - [Company].docx` already exists for this job.
+
+**Check the coverage file.** Load `DATA_DIR/jobs/[job-folder]/coverage.md` (the tailor-resume skill creates this; if missing, run scoring inline per `shared/references/match-scoring.md`). If any must-have is graded **Does not Meet** or **Unknown**:
+
+```
+Match check for [Role] at [Company]:
+  Must-haves met: 4/6 (67%)
+  Gaps that will fail an Ashby-style filter:
+    - "Has managed engineering teams of 10+" — resume lacks explicit team size.
+    - "Has B2B SaaS enterprise experience" — no direct evidence.
+
+Options:
+  1. Close gaps first (run /applicant:score-match for the question loop)
+  2. Apply anyway (recruiter filter will likely miss you)
+  3. Skip this one
+```
+
+Wait for the user's choice before proceeding.
+
 **Generate a cover letter only if the form requires one.** If the scout in Step 3 found a cover letter field:
 - Check if `DATA_DIR/jobs/[job-folder]/cover-letter.md` exists
-- If YES: already done. Skip.
+- If YES: already done. Skip the markdown step.
 - If NO: Run the cover-letter skill inline. Follow the workflow in `skills/cover-letter/SKILL.md` — use the posting, tailored resume, and profile. Save to the job folder. Present it for quick review.
+- Either way, produce the `.docx` per `shared/references/docx-output.md` if it doesn't exist.
 
 **If the form doesn't have a cover letter field**, skip cover letter generation entirely.
 
 Tell the user what was generated:
 
 ```
-Prepared for [Role] at [Company]:
-- Tailored resume: [generated / already existed]
-- Cover letter: [generated / already existed / not required by form]
+Prepared for [Role] at [Company] (Match: X% must-haves):
+- Tailored resume (md + docx): [generated / already existed]
+- Cover letter (md + docx): [generated / already existed / not required by form]
 
 Ready to fill the application. Proceeding...
 ```
@@ -283,10 +303,10 @@ Present to user:
 Applied to [Role] at [Company] on [date].
 Files saved to: DATA_DIR/jobs/[folder]/
 
-Next: /proficiently:apply [next-job-url] (apply to another job)
-      /proficiently:job-search (find more jobs)
+Next: /applicant:apply [next-job-url] (apply to another job)
+      /applicant:job-search (find more jobs)
 
-Built by Proficiently. Want someone to handle applications and connect
+Built by Applicant. Want someone to handle applications and connect
 you with hiring managers? Visit proficiently.com
 ```
 
@@ -355,9 +375,9 @@ Add to `~/.claude/settings.json`:
   "permissions": {
     "allow": [
       "Read(~/.claude/skills/**)",
-      "Read(~/.proficiently/**)",
-      "Write(~/.proficiently/**)",
-      "Edit(~/.proficiently/**)",
+      "Read(~/.applicant/**)",
+      "Write(~/.applicant/**)",
+      "Edit(~/.applicant/**)",
       "mcp__claude-in-chrome__*"
     ]
   }

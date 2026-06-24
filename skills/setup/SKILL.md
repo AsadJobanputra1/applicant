@@ -12,8 +12,8 @@ One-time onboarding that ensures all your data is in place before using the othe
 
 ## Quick Start
 
-- `/proficiently:setup` - Full onboarding (checks what's missing, does only what's needed)
-- `/proficiently:setup interview` - Just the work history interview (if resume/prefs are already done)
+- `/applicant:setup` - Full onboarding (checks what's missing, does only what's needed)
+- `/applicant:setup interview` - Just the work history interview (if resume/prefs are already done)
 
 ## File Structure
 
@@ -26,7 +26,7 @@ The profile template is at `shared/templates/profile.md`.
 
 ## Data Directory
 
-Resolve the data directory using `shared/references/data-directory.md`. For setup, if no directory exists this is a fresh install — create it in Step 1.
+Resolve the data directory and read its path manifest using `shared/references/env.md`. For setup, if no directory exists this is a fresh install — create it in Step 1, and write the `DATA_DIR/env.md` manifest in Step 5.
 
 ---
 
@@ -143,7 +143,34 @@ After the interview, save the profile to `DATA_DIR/profile.md` using this struct
 **Recurring themes**: [patterns across roles]
 ```
 
-### Step 5: Summary
+### Step 4.5: DOCX Template (optional)
+
+If the user provided a styled `.docx` resume in Step 1, offer to convert it into a template so future tailored resumes inherit its fonts, styles, and layout:
+
+> "Want your tailored resumes to keep the same fonts/styling as the resume you just uploaded? I can convert it into a template that the tailor-resume skill uses going forward."
+
+If yes:
+1. Check that `docxtpl` and `python-docx` are installed (`pip3 install docxtpl python-docx`). If not, instruct the user to install.
+2. Run `python3 <plugin>/shared/scripts/make_template.py <uploaded.docx> <DATA_DIR>/templates/resume-template.docx --auto-heuristic`.
+3. Tell the user to open the template in Word, verify the Jinja tags look right (especially the `{%p for job in jobs %}` loop in the Experience section), and hand-tune if needed. Point them at `shared/references/docx-output.md` for tag syntax.
+4. If the user has a cover-letter `.docx` they like, repeat for `cover-letter-template.docx`.
+
+Skip this step entirely if the user didn't upload a `.docx`, or if they prefer the plugin's default ATS-safe layout (which `render_docx.py --no-template` produces automatically).
+
+### Step 5: Write the Path Manifest
+
+Write `DATA_DIR/env.md` so every other skill can resolve file locations from one place
+instead of re-deriving them. Use the schema in `shared/references/env.md`. Fill in resolved
+**absolute** paths for: `data_dir`, `plugin_scripts` (the plugin's `shared/scripts` dir),
+`resume_dir`, `profile`, `preferences`, `linkedin_contacts`, `application_data`,
+`job_history`, `resume_template`, `cover_letter_template`, `jobs_dir`, and the telegram
+config paths. For optional files that don't exist yet, still write their expected path so
+skills know where to create them.
+
+Regenerate this file whenever a new artifact is added later (e.g. a docx template in
+Step 4.5).
+
+### Step 6: Summary
 
 ```
 You're all set! Here's what we have:
@@ -152,13 +179,16 @@ You're all set! Here's what we have:
 - Preferences: [summary of target roles and key criteria]
 - LinkedIn Contacts: [number] imported (or "skipped")
 - Work History Profile: [number of roles covered]
+- DOCX Template: [configured / using default]
 
 You're ready to use:
-- /proficiently:job-search - Find matching jobs
-- /proficiently:tailor-resume [job URL] - Tailor your resume
-- /proficiently:cover-letter [job URL] - Write a cover letter
+- /applicant:job-search - Find matching jobs
+- /applicant:tailor-resume [job URL] - Tailor your resume
+- /applicant:cover-letter [job URL] - Write a cover letter
+- /applicant:score-match [job URL] - Score your resume vs a JD
+- /applicant:apply [job URL] - Apply end-to-end
 
-Built by Proficiently. Want someone to handle the whole process —
+Built by Applicant. Want someone to handle the whole process —
 finding jobs, tailoring resumes, applying, and connecting you with
 hiring managers? Visit proficiently.com
 ```
@@ -182,9 +212,9 @@ Add to `~/.claude/settings.json`:
 {
   "permissions": {
     "allow": [
-      "Read(~/.proficiently/**)",
-      "Write(~/.proficiently/**)",
-      "Edit(~/.proficiently/**)"
+      "Read(~/.applicant/**)",
+      "Write(~/.applicant/**)",
+      "Edit(~/.applicant/**)"
     ]
   }
 }

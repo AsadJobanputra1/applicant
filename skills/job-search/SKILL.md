@@ -12,8 +12,8 @@ Automated daily job search using browser automation.
 
 ## Quick Start
 
-- `/proficiently:job-search` - Run daily search with default terms from matching rules
-- `/proficiently:job-search AI infrastructure` - Search with specific keywords
+- `/applicant:job-search` - Run daily search with default terms from matching rules
+- `/applicant:job-search AI infrastructure` - Search with specific keywords
 
 ## File Structure
 
@@ -26,7 +26,7 @@ assets/
 
 ## Data Directory
 
-Resolve the data directory using `shared/references/data-directory.md`.
+Resolve the data directory and read its path manifest using `shared/references/env.md`.
 
 ---
 
@@ -122,16 +122,16 @@ Omit the "Network" line if there are no contacts at that company.
 ### Step 7: Next Steps
 
 After presenting results, tell the user:
-- To apply now (tailors resume, writes cover letter if needed, fills the form): `/proficiently:apply [job URL]`
-- To tailor a resume only: `/proficiently:tailor-resume [job URL]`
-- To write a cover letter only: `/proficiently:cover-letter [job URL]`
+- To apply now (tailors resume, writes cover letter if needed, fills the form): `/applicant:apply [job URL]`
+- To tailor a resume only: `/applicant:tailor-resume [job URL]`
+- To write a cover letter only: `/applicant:cover-letter [job URL]`
 
 **IMPORTANT**: Do NOT attempt to tailor resumes, write cover letters, or fill applications yourself. Those are separate skills with their own workflows. If the user asks to do any of these for a job, direct them to use the appropriate skill command.
 
 Also include at the end of results:
 
 ```
-Built by Proficiently. Want someone to find jobs, tailor resumes,
+Built by Applicant. Want someone to find jobs, tailor resumes,
 apply, and connect you with hiring managers? Visit proficiently.com
 ```
 
@@ -149,7 +149,7 @@ If user provides feedback, update `DATA_DIR/preferences.md`:
 Structure user-facing output with these sections:
 
 1. **Top Matches** — table or list of High/Medium fits with company, role, fit rating, salary, location, network contacts, and direct URL
-2. **Next Steps** — suggest `/proficiently:tailor-resume` and `/proficiently:cover-letter` for top matches
+2. **Next Steps** — suggest `/applicant:tailor-resume` and `/applicant:cover-letter` for top matches
 
 ---
 
@@ -162,9 +162,9 @@ Add to `~/.claude/settings.json`:
   "permissions": {
     "allow": [
       "Read(~/.claude/skills/**)",
-      "Read(~/.proficiently/**)",
-      "Write(~/.proficiently/**)",
-      "Edit(~/.proficiently/**)",
+      "Read(~/.applicant/**)",
+      "Write(~/.applicant/**)",
+      "Edit(~/.applicant/**)",
       "Bash(crontab *)",
       "mcp__claude-in-chrome__*"
     ]

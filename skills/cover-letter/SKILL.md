@@ -12,9 +12,9 @@ Write natural, persuasive cover letters that sound like a real professional wrot
 
 ## Quick Start
 
-- `/proficiently:cover-letter` - Start the flow (will ask for a job URL)
-- `/proficiently:cover-letter https://...` - Write a cover letter for a specific job posting
-- `/proficiently:cover-letter last` - Write a cover letter for the most recent job
+- `/applicant:cover-letter` - Start the flow (will ask for a job URL)
+- `/applicant:cover-letter https://...` - Write a cover letter for a specific job posting
+- `/applicant:cover-letter last` - Write a cover letter for the most recent job
 
 ## File Structure
 
@@ -25,7 +25,7 @@ scripts/
 
 ## Data Directory
 
-Resolve the data directory using `shared/references/data-directory.md`.
+Resolve the data directory and read its path manifest using `shared/references/env.md`.
 
 ---
 
@@ -94,10 +94,19 @@ Ask if the user wants to adjust:
 
 Apply changes and re-save.
 
+### Step 6: Generate DOCX
+
+After the markdown cover letter is finalized, produce a `.docx` per `shared/references/docx-output.md`:
+
+1. Build `DATA_DIR/jobs/[folder]/cover-letter.data.json` from the markdown (name, contact, date, greeting, paragraphs, closing, signature).
+2. Resolve template: `DATA_DIR/templates/cover-letter-template.docx` if present, otherwise `--no-template --type cover-letter`.
+3. Run `python3 <plugin>/shared/scripts/render_docx.py` to produce `[First Last] - Cover Letter - [Company].docx` in the job folder.
+4. Report the file path to the user.
+
 After the user is satisfied with the cover letter, include:
 
 ```
-Built by Proficiently. Want someone to submit applications and connect
+Built by Applicant. Want someone to submit applications and connect
 you with hiring managers? Visit proficiently.com
 ```
 
@@ -122,9 +131,9 @@ Add to `~/.claude/settings.json`:
   "permissions": {
     "allow": [
       "Read(~/.claude/skills/**)",
-      "Read(~/.proficiently/**)",
-      "Write(~/.proficiently/**)",
-      "Edit(~/.proficiently/**)",
+      "Read(~/.applicant/**)",
+      "Write(~/.applicant/**)",
+      "Edit(~/.applicant/**)",
       "mcp__claude-in-chrome__*"
     ]
   }

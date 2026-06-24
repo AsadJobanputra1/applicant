@@ -6,7 +6,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch, mcp__cl
 
 # Job Search Telegram Polling
 
-Poll Telegram for incoming messages and route them to the appropriate Proficiently skill. Runs headlessly via `/loop 1m /proficiently:jobsearch-telegram`.
+Poll Telegram for incoming messages and route them to the appropriate Applicant skill. Runs headlessly via `/loop 1m /applicant:jobsearch-telegram`.
 
 ## First-Time Setup
 
@@ -58,13 +58,13 @@ curl -s -X POST "https://api.telegram.org/bot{TOKEN}/sendMessage" \
   -d '{"chat_id": "{CHAT_ID}", "text": "👋 Job search bot connected! Send me a job URL to apply, or say \"search\" to find jobs."}'
 ```
 
-If successful, tell the user setup is complete and they can start the loop with `/loop 1m /proficiently:jobsearch-telegram`.
+If successful, tell the user setup is complete and they can start the loop with `/loop 1m /applicant:jobsearch-telegram`.
 
 ---
 
 ## Config & State Files
 
-Resolve the data directory using `shared/references/data-directory.md`.
+Resolve the data directory and read its path manifest using `shared/references/env.md`.
 
 **Config** — `DATA_DIR/telegram-config.md` (created during setup, contains bot token + chat ID). **Never commit this file to git.** Read this first on every poll cycle to get credentials.
 
@@ -346,9 +346,9 @@ Add to `~/.claude/settings.json`:
     "allow": [
       "Bash(curl:*)",
       "Bash(jq:*)",
-      "Read(~/.proficiently/**)",
-      "Write(~/.proficiently/**)",
-      "Edit(~/.proficiently/**)",
+      "Read(~/.applicant/**)",
+      "Write(~/.applicant/**)",
+      "Edit(~/.applicant/**)",
       "Read(~/.claude/skills/**)",
       "mcp__claude-in-chrome__*"
     ]
