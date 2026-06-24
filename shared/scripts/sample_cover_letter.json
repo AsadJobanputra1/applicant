@@ -1,0 +1,13 @@
+{
+  "name": "Jane Doe",
+  "contact": "Austin, TX | jane@example.com | 555-0123",
+  "date": "March 12, 2026",
+  "greeting": "Dear Hiring Manager,",
+  "paragraphs": [
+    "I'm writing to express my interest in the Director of Product role. Over the past decade I've built and scaled data products from zero to millions in revenue.",
+    "At Acme Analytics I led a 12-person org and grew ARR from $4M to $11M, while shipping an onboarding flow that cut time-to-value from two weeks to two days.",
+    "I'd welcome the chance to bring that same focus on discovery and measurable outcomes to your team."
+  ],
+  "closing": "Regards,",
+  "signature": "Jane Doe"
+}

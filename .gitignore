@@ -10,3 +10,6 @@ skills/cover-letter/assets/cover-letters/
 
 # Claude internal
 .claude/
+
+__pycache__/
+*.pyc

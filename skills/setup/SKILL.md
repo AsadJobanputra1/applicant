@@ -151,13 +151,65 @@ If the user provided a styled `.docx` resume in Step 1, offer to convert it into
 
 > "Want your tailored resumes to keep the same fonts/styling as the resume you just uploaded? I can convert it into a template that the tailor-resume skill uses going forward."
 
-If yes:
-1. Check that `docxtpl` and `python-docx` are installed (`pip3 install docxtpl python-docx`). If not, instruct the user to install.
-2. Run `python3 <plugin>/shared/scripts/make_template.py <uploaded.docx> <DATA_DIR>/templates/resume-template.docx --auto-heuristic`.
-3. Tell the user to open the template in Word, verify the Jinja tags look right (especially the `{%p for job in jobs %}` loop in the Experience section), and hand-tune if needed. Point them at `shared/references/docx-output.md` for tag syntax.
-4. If the user has a cover-letter `.docx` they like, repeat for `cover-letter-template.docx`.
+The conversion is **Claude-driven and verified** — you classify each paragraph (reliable), a
+deterministic script applies your mapping (preserving each section's real style), and a
+verification render catches style bugs before the template is saved. Do NOT use regex guessing.
 
-Skip this step entirely if the user didn't upload a `.docx`, or if they prefer the plugin's default ATS-safe layout (which `render_docx.py --no-template` produces automatically).
+If yes:
+
+1. **Check deps.** `python3 -c "import docxtpl, docx"`. If it fails, instruct the user to run
+   `pip3 install docxtpl python-docx`, then continue.
+
+2. **Inspect the source layout.** Run:
+   ```bash
+   python3 <plugin>/shared/scripts/make_template.py --inspect <uploaded.docx>
+   ```
+   This prints a JSON array of `[{index, text, style}]` for every paragraph.
+
+3. **Classify each paragraph** into a field/section and build a `MAP.json` (schema in
+   `shared/references/docx-output.md`). Map: `name`, `contact`, `summary`, the section-heading
+   paragraphs, one representative job's title paragraph (use `runs` to keep "title bold, meta
+   normal"), one representative bullet, and the experience loop markers. List every extra
+   sample job/bullet paragraph in `delete`, and every real section heading in `section_headings`.
+   - **If a content paragraph (summary/bullet) is authored in a `Heading *` style** in the source
+     (a common cause of the heading-font bug), add `"style": "Normal"` to that replacement so it
+     renders as body text.
+
+4. **Show the user the mapping for approval** before building — e.g.:
+   ```
+   Detected layout:
+     P0  'Jane Doe'              -> name (Title)
+     P1  'Austin, TX | ...'      -> contact (Normal)
+     P3  'Seasoned operator...'  -> summary (was Heading 2 -> forcing Normal)
+     P4  'Experience'            -> section heading
+     P5  'Director of Product…'  -> job title (loop, bold title + normal meta)
+     P6  'Did a big thing…'      -> bullet (List Bullet)
+   Approve and I'll build + verify the template.
+   ```
+
+5. **Build the template:**
+   ```bash
+   python3 <plugin>/shared/scripts/make_template.py --map <uploaded.docx> \
+     <DATA_DIR>/templates/resume-template.docx <MAP.json>
+   ```
+   Save the `MAP.json` next to it as `<DATA_DIR>/templates/resume-template.map.json` for future
+   re-runs/debugging. Surface any `WARNING` lines to the user.
+
+6. **Verify before trusting it:**
+   ```bash
+   python3 <plugin>/shared/scripts/verify_template.py \
+     <DATA_DIR>/templates/resume-template.docx --type resume
+   ```
+   This renders the template with bundled sample data and checks: summary is not a heading,
+   bullets are a list style, and the job loop expands all sample jobs. If it reports `FAIL`,
+   fix the mapping (Step 3) and re-run until it passes.
+
+7. If the user has a cover-letter `.docx` they like, repeat with `--type cover-letter`
+   (fields: `name`, `contact`, `date`, `greeting`, a `{%p for p in paragraphs %}` body loop,
+   `closing`, `signature`).
+
+Skip this step entirely if the user didn't upload a `.docx`, or if they prefer the plugin's
+default ATS-safe layout (which `render_docx.py --no-template` produces automatically).
 
 ### Step 4.7: Environment Check (dependencies + browser)
 

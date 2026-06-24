@@ -234,7 +234,7 @@ After the markdown resume is finalized, produce a `.docx` per `shared/references
 1. Build `DATA_DIR/jobs/[folder]/resume.data.json` from the markdown sections.
 2. Resolve template: `DATA_DIR/templates/resume-template.docx` if present, otherwise `--no-template`.
 3. Run `python3 <plugin>/shared/scripts/render_docx.py` to produce `[First Last] - [Role] - [Company].docx` in the job folder.
-4. Report the file path to the user.
+4. Report the file path to the user. If the script printed `Template render failed (...); falling back to ATS-safe builder`, the user's `resume-template.docx` is broken — tell them the output used the default layout (not their template) and to re-run `/applicant:setup` Step 4.5 to rebuild and verify the template.
 
 ### Step 4: Iterate
 
