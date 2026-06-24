@@ -82,6 +82,65 @@ From their response, save `DATA_DIR/preferences.md`:
 
 If they leave something out, that's fine — save what you have. They can always update later.
 
+### Step 2.5: EEO / Voluntary Disclosures
+
+Ask the user for their diversity disclosure preferences in one message. These are used to pre-fill EEO and voluntary disclosure sections on job applications (Workday, Greenhouse, Lever, Taleo, etc.). All are optional — any field can be "Prefer not to answer".
+
+> "Most applications include optional diversity questions. I'll remember your answers and use them automatically. You can say 'Prefer not to answer' for any.
+>
+> **Universal (asked everywhere):**
+> - Gender
+> - Pronouns (He/Him, She/Her, They/Them, Prefer not to answer — increasingly asked on Greenhouse/Lever)
+> - LGBTQ+ community member (Yes / No / Prefer not to answer)
+>
+> **US-specific (EEOC — required on US federal contractor postings):**
+> - Hispanic/Latino origin — asked as a *separate* Yes/No before race (Yes / No / Prefer not to answer)
+> - Race/Ethnicity (White, Black/African American, Asian, Hispanic/Latino, Native American, Pacific Islander, Two or more races, Prefer not to answer)
+> - US Veteran Status (Not a protected veteran / Protected veteran / I don't wish to answer)
+> - Disability — Section 503 (Yes / No / I don't wish to answer)
+>
+> **Canadian-specific (Employment Equity Act — asked on Canadian federal employer postings):**
+> - Visible minority (Yes / No / Prefer not to answer)
+> - Indigenous person / Aboriginal (Yes / No / Prefer not to answer)
+> - Newcomer / refugee (Yes / No / Prefer not to answer)
+> - Disability — Canadian (Yes / No / Prefer not to answer)
+>
+> **Common on many forms:**
+> - Military experience (Yes / No / Prefer not to answer)"
+
+Save answers to `DATA_DIR/application-data.md` under `## EEO / Voluntary Disclosures` using this structure:
+
+```markdown
+## EEO / Voluntary Disclosures
+
+### Universal
+- Gender: [answer]
+- Pronouns: [answer]
+
+### US-Specific (EEOC)
+- Hispanic/Latino origin: [answer]
+- Race/Ethnicity: [answer]
+- US Veteran Status: [answer]
+- Disability (Section 503): [answer]
+
+### Canadian (Employment Equity Act)
+- Visible minority: [answer]
+- Indigenous person: [answer]
+- Newcomer/refugee: [answer]
+- Disability (Canadian): [answer]
+
+### Common on Many Forms
+- LGBTQ+ community: [answer]
+- Military experience: [answer]
+```
+
+**Notes for filling forms:**
+- **Hispanic/Latino** is asked as a standalone Yes/No on US Workday and Greenhouse forms *before* the race dropdown — match on labels like "Hispanic or Latino", "Are you Hispanic/Latino", "Latino origin"
+- **US Veteran Status**: match on "protected veteran", "VEVRAA" — options are "I am not a protected veteran" / "I am a protected veteran" / "I don't wish to answer"
+- **LGBTQ+**: if a form offers only "Yes" / "Prefer not to answer" (no "No"), map "No" → "Prefer not to answer"
+- **Disability**: US forms cite Section 503 / Rehabilitation Act; Canadian forms cite Employment Equity Act — they're separate fields if both appear
+- If the user skips this step, default all fields to "Prefer not to answer" / "Decline to self-identify"
+
 ### Step 3: LinkedIn Contacts (optional)
 
 If `DATA_DIR/linkedin-contacts.csv` doesn't exist, ask:

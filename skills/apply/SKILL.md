@@ -92,10 +92,17 @@ If it does NOT exist:
 
 ## EEO / Voluntary Disclosures
 - Gender: Decline to self-identify
+- LGBTQ+ community: Prefer not to answer
+- Visible minority: Prefer not to answer
 - Race/Ethnicity: Decline to self-identify
-- Veteran status: I am not a veteran
 - Disability: I don't wish to answer
+- Indigenous person: Prefer not to answer
+- Newcomer/refugee: Prefer not to answer
+- Veteran status: I am not a veteran
+- Military experience: Prefer not to answer
 ```
+
+**Note:** "Visible minority", "Indigenous person", and "Newcomer/refugee" are Canadian Employment Equity Act fields used in Canadian ATS forms. "LGBTQ+ community" appears on many Canadian and US Workday forms. If a form has no "No" option for LGBTQ+, use "Prefer not to answer" when the stored value is "No".
 
 ### Step 3: Navigate to Application Form and Scout Requirements
 
@@ -330,10 +337,20 @@ Match form field labels (case-insensitive, fuzzy) to application data:
 | `previously worked` | StandardAnswers.PreviouslyWorked | radio/checkbox: "No" |
 | `authorized to work`, `work authorization` | StandardAnswers.WorkAuth | radio/dropdown |
 | `sponsorship` | StandardAnswers.Sponsorship | radio/dropdown |
-| `gender` | EEO.Gender | dropdown: "Decline" |
-| `race`, `ethnicity` | EEO.Race | dropdown: "Decline" |
-| `veteran` | EEO.Veteran | dropdown/radio: decline option |
-| `disability` | EEO.Disability | dropdown/radio: decline option |
+| `gender` | EEO Universal.Gender | dropdown |
+| `pronoun` | EEO Universal.Pronouns | dropdown |
+| `lgbtq`, `sexual orientation`, `2slgbtq` | EEO Common.LGBTQ | dropdown — if no "No" option, map "No" → "Prefer not to answer" |
+| `hispanic`, `latino`, `hispanic or latino origin` | EEO US.HispanicLatino | dropdown/radio — US-specific, asked *before* race |
+| `race`, `ethnicity` | EEO US.Race | dropdown |
+| `veteran`, `protected veteran`, `vevraa` | EEO US.VeteranStatus | dropdown — use "I am not a protected veteran" unless stored otherwise |
+| `disability` + US context (Section 503, Rehabilitation Act) | EEO US.DisabilityUS | dropdown/radio |
+| `visible minority` | EEO Canadian.VisibleMinority | dropdown (Canadian Employment Equity Act) |
+| `indigenous`, `aboriginal`, `first nations`, `métis`, `inuit` | EEO Canadian.Indigenous | dropdown (Canadian Employment Equity Act) |
+| `newcomer`, `refugee` | EEO Canadian.Newcomer | dropdown (Canadian Employment Equity Act) |
+| `disability` + Canadian context (Employment Equity Act) | EEO Canadian.DisabilityCA | dropdown/radio |
+| `military`, `military experience`, `military member` | EEO Common.Military | dropdown/radio |
+
+**Disability disambiguation**: If a form has only one disability field, use the US answer for US postings and the Canadian answer for Canadian postings. If both appear (rare), fill both from their respective stored values.
 
 **Unrecognized fields**: Check if required. If required, ask the user. If optional, skip. Cache user answers in `DATA_DIR/application-data.md` under "Custom Answers" for reuse.
 
