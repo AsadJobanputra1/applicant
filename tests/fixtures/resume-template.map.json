@@ -1,0 +1,19 @@
+{
+  "_comment": "MAP for tests/fixtures/resume.docx. Summary (index 3) is authored as Heading 2 in the source; style override demotes it to Normal — the fix for the heading-font bug.",
+  "replacements": [
+    {"paragraph": 0, "text": "{{ name }}"},
+    {"paragraph": 1, "text": "{{ contact }}"},
+    {"paragraph": 3, "text": "{{ summary }}", "style": "Normal"},
+    {"paragraph": 5, "runs": [
+      {"index": 0, "text": "{{ job.title }} — {{ job.company }}"},
+      {"index": 1, "text": "  ({{ job.location }} | {{ job.dates }})"}
+    ]},
+    {"paragraph": 6, "text": "{{ b }}"}
+  ],
+  "loops": [
+    {"for": "{%p for job in jobs %}", "endfor": "{%p endfor %}", "before": 5, "after": 6},
+    {"for": "{%p for b in job.bullets %}", "endfor": "{%p endfor %}", "before": 6, "after": 6}
+  ],
+  "delete": [7, 8, 9, 10, 11, 12, 13, 14],
+  "section_headings": [2, 4, 15, 18]
+}
