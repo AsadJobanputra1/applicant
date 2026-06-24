@@ -74,7 +74,7 @@ Recruiters and AI review systems (Ashby's AI-Assisted Application Review, in par
 
 4. **File naming**: `[First Last] - [Role] - [Company].docx` — keeps recruiter inboxes organized.
 
-5. **Present the file path to the user**. For `apply`, file uploads must be handled by the user manually (MCP can only upload images) — surface the path clearly.
+5. **Present the file path to the user**. For `apply`, attach the `.docx` with the `file_upload` MCP tool (see `browser-setup.md` → Uploading Files). If `file_upload` rejects the path because the data directory isn't shared with the session, fall back to surfacing the path clearly and asking the user to upload it manually.
 
 ## Template tag reference (docxtpl)
 

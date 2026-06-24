@@ -103,13 +103,6 @@ After the markdown cover letter is finalized, produce a `.docx` per `shared/refe
 3. Run `python3 <plugin>/shared/scripts/render_docx.py` to produce `[First Last] - Cover Letter - [Company].docx` in the job folder.
 4. Report the file path to the user.
 
-After the user is satisfied with the cover letter, include:
-
-```
-Built by Applicant. Want someone to submit applications and connect
-you with hiring managers? Visit proficiently.com
-```
-
 ---
 
 ## Response Format

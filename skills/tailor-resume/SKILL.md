@@ -91,7 +91,7 @@ Create the tailored resume following these principles:
 - Lead each role with the bullets most relevant to the target job
 - Rewrite bullets to mirror the job posting's language where authentic
 - Include metrics and quantified impact (from work history profile)
-- Remove or de-emphasize bullets that aren't relevant to this specific role
+- **Apply the relevance test to every bullet.** A bullet earns its place only if it (a) provides evidence for a must-have or nice-to-have, or (b) reinforces the core narrative. A bullet that does neither is dilution — it creates doubt in the 7-second scan, especially off-level detail like individual-contributor coding work in a leadership resume. The test is binary: a bullet that proves a requirement is relevant by definition (reword it if the evidence is buried, never cut it); only bullets that prove nothing are removal candidates. Removing an existing bullet is flagged for user approval in Step 3d, not done silently.
 - Add bullets from the work history profile that weren't on the original resume but ARE relevant to this job
 - Each bullet should start with a strong action verb
 - Each bullet should show: what you did → how you did it → what the impact was
@@ -138,6 +138,7 @@ Before showing the resume to the user, review every line and fix AI-sounding wri
 3. **Is there filler?** Cut any phrase that doesn't add information. "Demonstrating ability to identify and execute on AI-driven product opportunities from ideation through production" → "Built an AI product from idea to production."
 4. **Are there stacked buzzwords?** "Cross-functional, data-driven, customer-centric leadership" → pick the one that matters for this job and give a concrete example.
 5. **Is the summary under control?** Max 3 sentences. Each under 20 words. No sentence should list more than 2 things.
+6. **Does this bullet signal the wrong level or domain?** If a bullet reads as individual-contributor or tactical work in a leadership resume (or off-domain for the target role) and proves no requirement, mark it as a dilution candidate. Do not delete it here — the adversarial review (Step 3c) confirms it and the user approves removal in Step 3d.
 
 **Common AI patterns to kill:**
 - "I combine X with Y, Z, and the W needed to..." → Split into separate statements
@@ -176,9 +177,10 @@ Get a fresh, adversarial pair of eyes on the draft before the user sees it. Spaw
 - the `posting.md`,
 - the Must-Have / Nice-to-Have criteria extracted in Step 2.
 
-The subagent reviews the resume cold as a skeptical recruiter (7-second scan, likely-reject reasons, which requirements lack clear evidence — especially missing metrics) and writes the coverage file. It returns:
-- `DATA_DIR/jobs/[folder]/coverage.md` — the requirement → evidence-bullet → gap map, the Must-Have %, and a **Recommendations / Feedback** section, all per `shared/references/match-scoring.md`.
-- A prioritized gap list to drive Step 3d.
+The subagent reviews the resume cold as a skeptical recruiter (7-second scan, likely-reject reasons, which requirements lack clear evidence — especially missing metrics, and which bullets dilute the narrative) and writes the coverage file. It returns:
+- `DATA_DIR/jobs/[folder]/coverage.md` — the requirement → evidence-bullet → gap map, the Must-Have %, a **Dilution / Cut Candidates** table, and a **Recommendations / Feedback** section, all per `shared/references/match-scoring.md`.
+- A prioritized **gap list** (criteria missing evidence) to drive Step 3d.
+- A **cut list** (dilution candidates) for the user to approve in Step 3d.
 
 ### Step 3d: Close Gaps, Re-Score, and Present (MANDATORY)
 
@@ -194,7 +196,19 @@ Work the gap list from the recruiter review using the gap-closing loop in `share
 3. If the user has the evidence: add it to the resume AND persist it to `DATA_DIR/profile.md` under the relevant role's **Key Accomplishments** section so future tailorings can use it (reuse Step 5 update pattern).
 4. If the user honestly doesn't have it: leave the gap. **Never fabricate.** The accuracy rules above remain binding.
 
-Re-score after revision and rewrite `DATA_DIR/jobs/[folder]/coverage.md` with the updated determinations and percentages.
+**Then handle the cut list (dilution candidates).** Present the recruiter review's cut candidates to the user for approval — **batched in the same message as the gap questions above** so the user answers everything in one pass. Example:
+
+```
+The recruiter review also flagged 2 bullets that may be hurting you — they read as
+individual-contributor work for a leadership role and don't prove any requirement:
+  a. "Cut QA cycle from 9 weeks to 1 week by standing up automated test suites"
+  b. "Co-invented 3 U.S. patents"
+Remove these, keep them, or move them to an older role?
+```
+
+Apply only the cuts the user approves. Never cut a bullet that proves a requirement — if the user wants to keep a flagged bullet, keep it. If only cut candidates exist (no gaps), present just the cut list; if neither exists, skip this interaction.
+
+Re-score after revision and rewrite `DATA_DIR/jobs/[folder]/coverage.md` with the updated determinations, percentages, and remaining dilution candidates (if any).
 
 Then present the final resume to the user:
 
@@ -231,13 +245,6 @@ Ask if the user wants to adjust anything:
 - Specific bullet points to rephrase
 
 Apply changes and re-save (re-score and rewrite `coverage.md`, and re-render docx if content changed).
-
-After the user is satisfied with the resume, include:
-
-```
-Built by Applicant. Want someone to handle applications and get you
-in touch with hiring managers? Visit proficiently.com
-```
 
 ### Step 5: Update Profile (ALWAYS)
 

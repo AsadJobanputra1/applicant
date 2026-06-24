@@ -62,6 +62,14 @@ Assign:
 
 Record the evidence quote (the actual sentence from the resume) and a one-line gap note when not Meets.
 
+**Relevance is binary.** Once you have mapped bullets to criteria, every bullet falls into one
+of two groups. A bullet that provides evidence for a requirement (must-have or nice-to-have) is,
+by definition, relevant — it is a requirement-proving bullet. A bullet that proves no criterion
+AND does not reinforce the core narrative is a **dilution candidate**: present, but creating
+doubt (e.g., individual-contributor or tactical detail in a leadership resume). The two groups
+are mutually exclusive — never flag a requirement-proving bullet as dilution. Dilution
+candidates are recorded for the user to approve removal; they are never cut silently.
+
 ### 3. Write the coverage file
 
 The single scoring artifact is `coverage.md`. It maps each requirement to the resume bullet
@@ -84,6 +92,16 @@ criterion (verbatim), not a paraphrase. If nothing proves it, leave it blank and
 | 1 | Has shipped an AI/ML product to production at scale | Must | Meets | "Architected CampusMind.ai serving 4 universities and 60k students" | — |
 | 2 | Has managed engineering teams of 10+ | Must | Unknown | — | Resume says "led teams" without size — needs an explicit number |
 | 3 | Familiarity with vector databases | Nice | Meets | "Built RAG search on Pinecone over 2M docs" | — |
+
+## Dilution / Cut Candidates
+Bullets that are present but hurt the 7-second scan — off-level, off-domain, or doubt-creating,
+and proving no requirement. **These require user approval before removal — never cut silently.**
+Leave the table empty (or omit) if there are none.
+
+| Bullet (verbatim) | Why it hurts | Recommended action |
+|---|---|---|
+| "Personally fixed 200 production bugs in the payments service" | IC/tactical detail in a VP-level resume; signals wrong altitude and proves no requirement | Cut |
+| "Wrote unit tests for the onboarding flow" | Task-completion detail with no bearing on any criterion | Cut |
 
 ## Recommendations / Feedback
 Prioritized, concrete suggestions for improving the resume (this is where the recruiter

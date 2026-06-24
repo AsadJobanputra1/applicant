@@ -6,7 +6,6 @@
     "name": "Applicant",
     "email": "asad.jobanputra@royalcyber.com"
   },
-  "homepage": "https://proficiently.com",
   "repository": "local",
   "license": "MIT",
   "keywords": ["job-search", "resume", "cover-letter", "career", "apply"],

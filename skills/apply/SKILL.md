@@ -141,28 +141,24 @@ Record these requirements — they determine what materials to generate in Step 
 
 The goal is to have everything ready before filling, so the user does minimal work.
 
-**Always tailor the resume.** Check if `DATA_DIR/jobs/[job-folder]/resume.md` exists for this job:
-- If YES: the resume is already tailored for this role. Skip.
-- If NO: Run the tailor-resume skill inline. Follow the workflow in `skills/tailor-resume/SKILL.md` — use the job posting (already loaded), the original resume, and the work history profile to generate a tailored resume. Save to the job folder. Present it to the user for quick review before continuing.
+> **Ordering is strict.** The full tailor-resume pipeline (draft → critique → adversarial review → gap-closing → DOCX) MUST complete before the match summary is shown. Do NOT run inline match scoring as a shortcut or substitute for the adversarial recruiter review.
 
-**Always produce a `.docx`** of the tailored resume per `shared/references/docx-output.md`. Skip if `[First Last] - [Role] - [Company].docx` already exists for this job.
+**1. Tailor the resume first.**
 
-**Check the coverage file.** Load `DATA_DIR/jobs/[job-folder]/coverage.md` (the tailor-resume skill creates this; if missing, run scoring inline per `shared/references/match-scoring.md`). If any must-have is graded **Does not Meet** or **Unknown**:
+Check if `DATA_DIR/jobs/[job-folder]/resume.md` exists for this job:
+- If YES: the resume is already tailored. Skip to step 2.
+- If NO: Run the tailor-resume skill inline. Follow the **complete** workflow in `skills/tailor-resume/SKILL.md`, including ALL of these sub-steps in order:
+  - Step 3: draft tailored resume
+  - Step 3b: critique and rewrite pass
+  - Step 3c: **adversarial recruiter review subagent** (spawns recruiter-review.md — this writes `coverage.md`) ← MANDATORY, do not skip
+  - Step 3d: gap-closing loop (profile check + targeted user questions if needed)
+  - Step 3e: generate DOCX
 
-```
-Match check for [Role] at [Company]:
-  Must-haves met: 4/6 (67%)
-  Gaps that will fail an Ashby-style filter:
-    - "Has managed engineering teams of 10+" — resume lacks explicit team size.
-    - "Has B2B SaaS enterprise experience" — no direct evidence.
+**2. Check `coverage.md` (only after tailor-resume completes).**
 
-Options:
-  1. Close gaps first (run /applicant:score-match for the question loop)
-  2. Apply anyway (recruiter filter will likely miss you)
-  3. Skip this one
-```
+Load `DATA_DIR/jobs/[job-folder]/coverage.md` — written by the recruiter-review subagent in Step 3c above. If still absent after tailor-resume ran, re-run tailor-resume rather than falling back to inline scoring.
 
-Wait for the user's choice before proceeding.
+Report match results to the user as part of the Step 4 summary (see below) and proceed. Do not block or wait for a decision — the gap-closing loop in tailor-resume Step 3d has already addressed gaps before reaching this point.
 
 **Generate a cover letter only if the form requires one.** If the scout in Step 3 found a cover letter field:
 - Check if `DATA_DIR/jobs/[job-folder]/cover-letter.md` exists
@@ -175,9 +171,10 @@ Wait for the user's choice before proceeding.
 Tell the user what was generated:
 
 ```
-Prepared for [Role] at [Company] (Match: X% must-haves):
+Prepared for [Role] at [Company]:
 - Tailored resume (md + docx): [generated / already existed]
 - Cover letter (md + docx): [generated / already existed / not required by form]
+- Match: X/Y must-haves met (Z%) — [note any gaps flagged by recruiter review]
 
 Ready to fill the application. Proceeding...
 ```
@@ -238,7 +235,7 @@ Here's my plan for the [Company] application:
 **Needs your input:**
 - [Only truly ambiguous fields, if any]
 
-**Manual upload needed:**
+**File uploads** (I'll attach these automatically; if the path can't be shared I'll ask you to upload manually):
 - Resume: [file path]
 - Cover letter: [file path] (if applicable)
 
@@ -268,7 +265,7 @@ The subagent fills all fields on the current page, then returns what was filled 
 4. Repeat until reaching the review page
 
 **File upload handling:**
-MCP tools can only upload images via `upload_image`. For PDF/DOCX resume and cover letter uploads, tell the user the file path and ask them to upload manually. This is a known limitation — include the path in the Step 6 summary so the user can upload while reviewing.
+Use the `file_upload` MCP tool for PDF/DOCX resume and cover letter uploads (see `shared/references/browser-setup.md` → Uploading Files): locate the file input ref with `read_page`/`find`, then call `file_upload` with the path and ref. Do not click the upload control — that opens a native picker you can't see. If `file_upload` rejects the path because the data directory isn't shared with the session, fall back to surfacing the file path and asking the user to upload it manually (include the path in the Step 6 summary so they can upload while reviewing).
 
 ### Step 8: Review Before Submit
 
@@ -305,9 +302,6 @@ Files saved to: DATA_DIR/jobs/[folder]/
 
 Next: /applicant:apply [next-job-url] (apply to another job)
       /applicant:job-search (find more jobs)
-
-Built by Applicant. Want someone to handle applications and connect
-you with hiring managers? Visit proficiently.com
 ```
 
 ---

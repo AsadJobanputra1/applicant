@@ -36,6 +36,8 @@ Resolve the data directory and read its path manifest using `shared/references/e
 
 Resolve the data directory, then check which of these exist and have real content (not just templates): resume, preferences, linkedin-contacts.csv, profile.md.
 
+Beyond the data files, setup also confirms two **runtime prerequisites** that can't be verified from the filesystem — the Python `.docx` dependencies and the Claude in Chrome extension. These are handled in Step 4.7. See `skills/setup/verification.md` for the full standalone checklist (useful during testing).
+
 If `$ARGUMENTS` is "interview", skip to Step 3 (but check that a resume exists first).
 
 If everything exists, tell the user they're good to go and list the available skills. Otherwise, run only the missing phases in order.
@@ -157,6 +159,32 @@ If yes:
 
 Skip this step entirely if the user didn't upload a `.docx`, or if they prefer the plugin's default ATS-safe layout (which `render_docx.py --no-template` produces automatically).
 
+### Step 4.7: Environment Check (dependencies + browser)
+
+Confirm the two runtime prerequisites the other skills depend on. Both checks are **informational** — surface what's missing and how to fix it, but don't block onboarding for a user who only wants the markdown features. The full standalone version of these checks lives in `skills/setup/verification.md`.
+
+**Python & docx dependencies** (needed for `.docx` resume/cover-letter output):
+
+1. `python3 --version` — confirm Python 3 is available.
+2. `python3 -c "import docxtpl, docx"` — confirm the docx packages are importable.
+
+If either fails, tell the user:
+
+> "`.docx` output needs two Python packages. Run: `pip3 install docxtpl python-docx`. Until then, tailored resumes and cover letters will still be produced as markdown, just not as `.docx`."
+
+(This matches the install hint `render_docx.py` already prints on `ImportError`.)
+
+**Claude in Chrome extension** (needed for browser automation):
+
+The `job-search`, `apply`, and `network-scan` skills — plus the browser-fetch paths in `tailor-resume`, `cover-letter`, and `score-match` — drive a real Chrome window through the **Claude in Chrome** extension. It must be installed and connected:
+
+1. Install it from https://chromewebstore.google.com/detail/claude-in-chrome
+2. Sign in to the extension with the **same account** as Claude Code.
+3. Grant the extension permission for the site when prompted (refresh the page after granting).
+4. First-time setup: restart Chrome so the native host registers.
+
+Optionally verify the connection now by calling `tabs_context_mcp`. If it connects, tell the user the browser is ready. If it fails, point them to the "Browser won't connect" checklist in `shared/references/browser-setup.md` and let them continue — they can connect later before running a browser skill.
+
 ### Step 5: Write the Path Manifest
 
 Write `DATA_DIR/env.md` so every other skill can resolve file locations from one place
@@ -180,6 +208,8 @@ You're all set! Here's what we have:
 - LinkedIn Contacts: [number] imported (or "skipped")
 - Work History Profile: [number of roles covered]
 - DOCX Template: [configured / using default]
+- Dependencies: [docxtpl + python-docx OK / run: pip3 install docxtpl python-docx]
+- Browser extension: [connected / install at chromewebstore.google.com/detail/claude-in-chrome]
 
 You're ready to use:
 - /applicant:job-search - Find matching jobs
@@ -187,10 +217,6 @@ You're ready to use:
 - /applicant:cover-letter [job URL] - Write a cover letter
 - /applicant:score-match [job URL] - Score your resume vs a JD
 - /applicant:apply [job URL] - Apply end-to-end
-
-Built by Applicant. Want someone to handle the whole process —
-finding jobs, tailoring resumes, applying, and connecting you with
-hiring managers? Visit proficiently.com
 ```
 
 ---

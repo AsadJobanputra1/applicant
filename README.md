@@ -1,8 +1,6 @@
 # Applicant
 
-A Claude Code plugin for AI-powered job searching, resume tailoring, and cover letter writing. Based on [Proficiently](https://proficiently.com).
-
-> **Want someone to handle your entire job search?** Proficiently finds you jobs, tailors your resume and cover letters, applies on your behalf, and gets you in touch with hiring managers. Visit [proficiently.com](https://proficiently.com) to get started.
+A helpful Claude Code plugin for job seekers. It searches for jobs, then reviews, tailors, and updates your resume as part of each job application — so the resume you submit is matched to the role and screened the way a recruiter would screen it.
 
 ![applicant-demo](https://github.com/user-attachments/assets/2f39a093-bf7b-4c43-a7b5-c3e6251440e4)
 
@@ -147,10 +145,6 @@ applicant-claude-skills/
     │   └── applied.md                  # Application log (date, ATS, status)
     └── ...
 ```
-
-## Based on Proficiently
-
-This plugin is a local development fork. The original open-source project is at [proficiently.com](https://proficiently.com).
 
 ## License
 

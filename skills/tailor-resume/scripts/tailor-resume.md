@@ -41,7 +41,7 @@ For each role, select and order bullets by relevance to the target job:
 - **First 2 bullets** of each role = most relevant to the target job
 - **Metrics in every bullet** where possible
 - **Mirror job posting language** where authentic
-- **Remove irrelevant bullets** rather than leaving noise
+- **Apply the relevance test (binary).** A bullet earns its place only if it proves a must-have/nice-to-have or reinforces the core narrative. A bullet that does neither is dilution — drop it rather than leaving noise, especially off-level detail (individual-contributor or tactical work in a leadership resume) that makes the reader doubt the fit. A bullet that *does* prove a requirement is relevant by definition: reword it to the right altitude if the evidence is buried, never cut it.
 - **Add bullets from work history** that weren't on original resume but match the job
 
 Bullet count per role:
@@ -58,7 +58,7 @@ Bullet count per role:
 
 **For executive roles (VP, C-suite):**
 - Emphasize: strategy, vision, P&L, board-level communication, organizational design
-- De-emphasize: tactical execution, individual contributor work
+- Tactical execution / individual-contributor bullets: if such a bullet proves a required capability, reword it to show the leadership altitude (own the outcome, not the keystrokes); if it proves no requirement, it is a cut candidate, not just a de-emphasis.
 - Bullets should show business impact, not task completion
 
 **For director roles:**
@@ -100,6 +100,7 @@ Before returning the resume, verify:
 - [ ] Resume fits within 2 pages
 - [ ] Action verbs are varied (not all "Led" or "Managed")
 - [ ] Level of language matches the role's seniority
+- [ ] No bullet signals the wrong seniority or domain without proving a requirement (no IC/tactical detail diluting a leadership resume)
 - [ ] A hiring manager scanning for 7 seconds would see the fit
 - [ ] **Every bullet traces back to a specific fact from the resume or profile** (no invented details)
 - [ ] **Business model, scope, and responsibilities match what the candidate actually stated**
