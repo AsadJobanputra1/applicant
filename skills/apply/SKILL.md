@@ -271,9 +271,10 @@ Use the `file_upload` MCP tool for PDF/DOCX resume and cover letter uploads (see
 
 When a review/confirmation page is reached or all fields on a single-page form are filled:
 
-1. Take a screenshot
-2. Confirm everything looks correct
-3. **Ask the user for explicit confirmation before submitting** — this is a required explicit-permission action per browser automation rules
+1. Take a screenshot with `computer(action="screenshot", save_to_disk=true)` — this returns the saved file path in the tool result
+2. Copy that file into the job folder so it's kept with the application: `cp "<returned_path>" "DATA_DIR/jobs/[company-slug]-[date]/review-screenshot.png"`
+3. Confirm everything looks correct
+4. **Ask the user for explicit confirmation before submitting** — this is a required explicit-permission action per browser automation rules
 
 Do NOT click Submit/Send until the user confirms.
 
@@ -289,6 +290,7 @@ Create `DATA_DIR/jobs/[company-slug]-[date]/applied.md`:
 - **Date**: YYYY-MM-DD
 - **ATS**: Greenhouse/Lever/Workday
 - **Status**: Submitted / Draft (not submitted)
+- **Screenshot**: review-screenshot.png
 - **Notes**: [any relevant notes]
 ```
 
