@@ -342,6 +342,7 @@ Structure the final summary output with these sections:
 ---
 
 ## Permissions Required
+If on windows, add to `%USERPROFILE%\.claude\settings.json`. If on macOS or Linux, add to `~/.claude/settings.json`:
 
 Add to `~/.claude/settings.json`:
 
