@@ -1,0 +1,48 @@
+{
+  "name": "Jane Doe",
+  "contact": "Austin, TX | jane@example.com | 555-0123 | linkedin.com/in/janedoe",
+  "summary": "Product leader with 10 years shipping data products. Built and scaled teams from 0 to 1 across two startups.",
+  "jobs": [
+    {
+      "title": "Director of Product",
+      "company": "Acme Analytics",
+      "location": "Austin, TX",
+      "dates": "2023 — Present",
+      "bullets": [
+        "Led a 12-person product org and grew ARR from $4M to $11M in 18 months.",
+        "Launched a self-serve onboarding flow that cut time-to-value from 14 days to 2.",
+        "Established a quarterly discovery cadence adopted company-wide."
+      ]
+    },
+    {
+      "title": "Senior Product Manager",
+      "company": "Beta Cloud",
+      "location": "Remote",
+      "dates": "2019 — 2023",
+      "bullets": [
+        "Owned the billing platform serving 30k customers and 99.98% uptime.",
+        "Shipped usage-based pricing that lifted net revenue retention by 9 points."
+      ]
+    },
+    {
+      "title": "Product Manager",
+      "company": "Gamma Labs",
+      "location": "Toronto, ON",
+      "dates": "2016 — 2019",
+      "bullets": [
+        "Took the mobile app from concept to 250k MAU.",
+        "Ran the first A/B testing program, codifying it into a team playbook."
+      ]
+    }
+  ],
+  "skills": [
+    {"category": "Product", "items": "Roadmapping, Discovery, Pricing, Experimentation"},
+    {"category": "Technical", "items": "SQL, Python, Amplitude, Figma"}
+  ],
+  "education": [
+    {"degree": "BSc Computer Science", "school": "University of Toronto", "year": "2008"}
+  ],
+  "extras": [
+    {"heading": "Patents", "items": ["US 11,234,567 — Adaptive billing system"]}
+  ]
+}

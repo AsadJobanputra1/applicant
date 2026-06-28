@@ -82,6 +82,65 @@ From their response, save `DATA_DIR/preferences.md`:
 
 If they leave something out, that's fine — save what you have. They can always update later.
 
+### Step 2.5: EEO / Voluntary Disclosures
+
+Ask the user for their diversity disclosure preferences in one message. These are used to pre-fill EEO and voluntary disclosure sections on job applications (Workday, Greenhouse, Lever, Taleo, etc.). All are optional — any field can be "Prefer not to answer".
+
+> "Most applications include optional diversity questions. I'll remember your answers and use them automatically. You can say 'Prefer not to answer' for any.
+>
+> **Universal (asked everywhere):**
+> - Gender
+> - Pronouns (He/Him, She/Her, They/Them, Prefer not to answer — increasingly asked on Greenhouse/Lever)
+> - LGBTQ+ community member (Yes / No / Prefer not to answer)
+>
+> **US-specific (EEOC — required on US federal contractor postings):**
+> - Hispanic/Latino origin — asked as a *separate* Yes/No before race (Yes / No / Prefer not to answer)
+> - Race/Ethnicity (White, Black/African American, Asian, Hispanic/Latino, Native American, Pacific Islander, Two or more races, Prefer not to answer)
+> - US Veteran Status (Not a protected veteran / Protected veteran / I don't wish to answer)
+> - Disability — Section 503 (Yes / No / I don't wish to answer)
+>
+> **Canadian-specific (Employment Equity Act — asked on Canadian federal employer postings):**
+> - Visible minority (Yes / No / Prefer not to answer)
+> - Indigenous person / Aboriginal (Yes / No / Prefer not to answer)
+> - Newcomer / refugee (Yes / No / Prefer not to answer)
+> - Disability — Canadian (Yes / No / Prefer not to answer)
+>
+> **Common on many forms:**
+> - Military experience (Yes / No / Prefer not to answer)"
+
+Save answers to `DATA_DIR/application-data.md` under `## EEO / Voluntary Disclosures` using this structure:
+
+```markdown
+## EEO / Voluntary Disclosures
+
+### Universal
+- Gender: [answer]
+- Pronouns: [answer]
+
+### US-Specific (EEOC)
+- Hispanic/Latino origin: [answer]
+- Race/Ethnicity: [answer]
+- US Veteran Status: [answer]
+- Disability (Section 503): [answer]
+
+### Canadian (Employment Equity Act)
+- Visible minority: [answer]
+- Indigenous person: [answer]
+- Newcomer/refugee: [answer]
+- Disability (Canadian): [answer]
+
+### Common on Many Forms
+- LGBTQ+ community: [answer]
+- Military experience: [answer]
+```
+
+**Notes for filling forms:**
+- **Hispanic/Latino** is asked as a standalone Yes/No on US Workday and Greenhouse forms *before* the race dropdown — match on labels like "Hispanic or Latino", "Are you Hispanic/Latino", "Latino origin"
+- **US Veteran Status**: match on "protected veteran", "VEVRAA" — options are "I am not a protected veteran" / "I am a protected veteran" / "I don't wish to answer"
+- **LGBTQ+**: if a form offers only "Yes" / "Prefer not to answer" (no "No"), map "No" → "Prefer not to answer"
+- **Disability**: US forms cite Section 503 / Rehabilitation Act; Canadian forms cite Employment Equity Act — they're separate fields if both appear
+- If the user skips this step, default all fields to "Prefer not to answer" / "Decline to self-identify"
+
 ### Step 3: LinkedIn Contacts (optional)
 
 If `DATA_DIR/linkedin-contacts.csv` doesn't exist, ask:
@@ -151,13 +210,65 @@ If the user provided a styled `.docx` resume in Step 1, offer to convert it into
 
 > "Want your tailored resumes to keep the same fonts/styling as the resume you just uploaded? I can convert it into a template that the tailor-resume skill uses going forward."
 
-If yes:
-1. Check that `docxtpl` and `python-docx` are installed (`pip3 install docxtpl python-docx`). If not, instruct the user to install.
-2. Run `python3 <plugin>/shared/scripts/make_template.py <uploaded.docx> <DATA_DIR>/templates/resume-template.docx --auto-heuristic`.
-3. Tell the user to open the template in Word, verify the Jinja tags look right (especially the `{%p for job in jobs %}` loop in the Experience section), and hand-tune if needed. Point them at `shared/references/docx-output.md` for tag syntax.
-4. If the user has a cover-letter `.docx` they like, repeat for `cover-letter-template.docx`.
+The conversion is **Claude-driven and verified** — you classify each paragraph (reliable), a
+deterministic script applies your mapping (preserving each section's real style), and a
+verification render catches style bugs before the template is saved. Do NOT use regex guessing.
 
-Skip this step entirely if the user didn't upload a `.docx`, or if they prefer the plugin's default ATS-safe layout (which `render_docx.py --no-template` produces automatically).
+If yes:
+
+1. **Check deps.** `python3 -c "import docxtpl, docx"`. If it fails, instruct the user to run
+   `pip3 install docxtpl python-docx`, then continue.
+
+2. **Inspect the source layout.** Run:
+   ```bash
+   python3 <plugin>/shared/scripts/make_template.py --inspect <uploaded.docx>
+   ```
+   This prints a JSON array of `[{index, text, style}]` for every paragraph.
+
+3. **Classify each paragraph** into a field/section and build a `MAP.json` (schema in
+   `shared/references/docx-output.md`). Map: `name`, `contact`, `summary`, the section-heading
+   paragraphs, one representative job's title paragraph (use `runs` to keep "title bold, meta
+   normal"), one representative bullet, and the experience loop markers. List every extra
+   sample job/bullet paragraph in `delete`, and every real section heading in `section_headings`.
+   - **If a content paragraph (summary/bullet) is authored in a `Heading *` style** in the source
+     (a common cause of the heading-font bug), add `"style": "Normal"` to that replacement so it
+     renders as body text.
+
+4. **Show the user the mapping for approval** before building — e.g.:
+   ```
+   Detected layout:
+     P0  'Jane Doe'              -> name (Title)
+     P1  'Austin, TX | ...'      -> contact (Normal)
+     P3  'Seasoned operator...'  -> summary (was Heading 2 -> forcing Normal)
+     P4  'Experience'            -> section heading
+     P5  'Director of Product…'  -> job title (loop, bold title + normal meta)
+     P6  'Did a big thing…'      -> bullet (List Bullet)
+   Approve and I'll build + verify the template.
+   ```
+
+5. **Build the template:**
+   ```bash
+   python3 <plugin>/shared/scripts/make_template.py --map <uploaded.docx> \
+     <DATA_DIR>/templates/resume-template.docx <MAP.json>
+   ```
+   Save the `MAP.json` next to it as `<DATA_DIR>/templates/resume-template.map.json` for future
+   re-runs/debugging. Surface any `WARNING` lines to the user.
+
+6. **Verify before trusting it:**
+   ```bash
+   python3 <plugin>/shared/scripts/verify_template.py \
+     <DATA_DIR>/templates/resume-template.docx --type resume
+   ```
+   This renders the template with bundled sample data and checks: summary is not a heading,
+   bullets are a list style, and the job loop expands all sample jobs. If it reports `FAIL`,
+   fix the mapping (Step 3) and re-run until it passes.
+
+7. If the user has a cover-letter `.docx` they like, repeat with `--type cover-letter`
+   (fields: `name`, `contact`, `date`, `greeting`, a `{%p for p in paragraphs %}` body loop,
+   `closing`, `signature`).
+
+Skip this step entirely if the user didn't upload a `.docx`, or if they prefer the plugin's
+default ATS-safe layout (which `render_docx.py --no-template` produces automatically).
 
 ### Step 4.7: Environment Check (dependencies + browser)
 
@@ -231,6 +342,7 @@ Structure the final summary output with these sections:
 ---
 
 ## Permissions Required
+If on windows, add to `%USERPROFILE%\.claude\settings.json`. If on macOS or Linux, add to `~/.claude/settings.json`:
 
 Add to `~/.claude/settings.json`:
 

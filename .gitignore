@@ -10,3 +10,11 @@ skills/cover-letter/assets/cover-letters/
 
 # Claude internal
 .claude/
+
+__pycache__/
+*.pyc
+
+# test sandbox + outputs
+tests/sandbox/
+tests/results/
+tests/fixtures/resume.docx
