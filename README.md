@@ -2,8 +2,6 @@
 
 A helpful Claude Code plugin for job seekers. It searches for jobs, then reviews, tailors, and updates your resume as part of each job application — so the resume you submit is matched to the role and screened the way a recruiter would screen it.
 
-![applicant-demo](https://github.com/user-attachments/assets/2f39a093-bf7b-4c43-a7b5-c3e6251440e4)
-
 ## Skills
 
 | Skill | Command | Description |
@@ -34,7 +32,7 @@ All skills share a `~/.applicant/` directory for personal files. Each job applic
 ### Option A: Local Development (recommended for testing)
 
 ```bash
-cc --plugin-dir /Users/asadjobanputra/Code/applicant-claude-skills
+claude plugin marketplace add https://github.com/AsadJobanputra1/applicant
 ```
 
 Then run setup:
@@ -65,7 +63,7 @@ cp /path/to/your/resume.pdf ~/.applicant/resume/
 
 ## Prerequisites
 
-- [Claude Cowork](https://claude.com/product/cowork) desktop app **or** [Claude Code CLI](https://claude.ai/code)
+- [Claude Cowork](https://claude.com/product/cowork) desktop app (optional) **or** [Claude Code CLI](https://claude.ai/code)
 - [Claude in Chrome](https://chromewebstore.google.com/detail/claude-in-chrome) extension (for browser automation)
 - Chrome browser running with the extension active
 - Python 3 with `docxtpl` and `python-docx` (for `.docx` output): `pip3 install docxtpl python-docx`

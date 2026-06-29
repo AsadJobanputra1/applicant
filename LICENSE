@@ -1,9 +1,5 @@
-This project was inspired by proficiently-claude-skills
-(https://github.com/proficientlyjobs/proficiently-claude-skills/),
-published under the MIT License.
-
-                    GNU AFFERO GENERAL PUBLIC LICENSE
-                       Version 3, 19 November 2007
+GNU AFFERO GENERAL PUBLIC LICENSE
+    Version 3, 19 November 2007
 
  Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
  Everyone is permitted to copy and distribute verbatim copies
@@ -663,3 +659,7 @@ specific requirements.
 if any, to sign a "copyright disclaimer" for the program, if necessary.
 For more information on this, and how to apply and follow the GNU AGPL, see
 <https://www.gnu.org/licenses/>.
+
+This project was inspired by proficiently-claude-skills
+(https://github.com/proficientlyjobs/proficiently-claude-skills/),
+published under the MIT License.
