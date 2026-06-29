@@ -10,9 +10,12 @@
   "plugins": [
     {
       "name": "applicant",
-      "source": "./",
+      "source": {
+        "source": "github",
+        "repo": "AsadJobanputra1/applicant"
+      },
       "description": "AI-powered job search, resume tailoring, and cover letter writing",
-      "version": "0.1.0-dev",
+      "version": "0.2.1",
       "author": {
         "name": "Applicant"
       },
