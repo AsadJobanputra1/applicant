@@ -32,7 +32,8 @@ All skills share a `~/.applicant/` directory for personal files. Each job applic
 ### Option A: Local Development (recommended for testing)
 
 ```bash
-claude plugin marketplace add https://github.com/AsadJobanputra1/applicant
+claude plugin marketplace add AsadJobanputra1/applicant
+claude plugin install applicant@applicant
 ```
 
 Then run setup:
@@ -44,7 +45,7 @@ Then run setup:
 ### Option B: Claude Cowork (desktop app)
 
 1. Download [Claude Cowork](https://claude.com/product/cowork) if you haven't already
-2. Zip the plugin folder: `zip -r applicant-claude-skills.zip applicant-claude-skills/`
+2. Zip the plugin folder: `zip -r applicant.zip applicant/`
 3. In Cowork, go to **Plugins** (left sidebar) and click the **+** button
 4. Select **Upload plugin**
 5. Drag and drop the zip file, then click **Upload**
@@ -72,8 +73,9 @@ cp /path/to/your/resume.pdf ~/.applicant/resume/
 
 **Plugin (installed via marketplace):**
 ```
-applicant-claude-skills/
+applicant/
 ├── .claude-plugin/
+│   ├── marketplace.json                # Marketplace manifest (lists this plugin)
 │   └── plugin.json                     # Plugin manifest
 ├── shared/
 │   ├── templates/

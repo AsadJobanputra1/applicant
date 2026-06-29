@@ -6,8 +6,8 @@
     "name": "Applicant",
     "email": "asad.jobanputra@royalcyber.com"
   },
-  "repository": "local",
-  "license": "MIT",
+  "repository": "https://github.com/AsadJobanputra1/applicant",
+  "license": "AGPL-3.0",
   "keywords": ["job-search", "resume", "cover-letter", "career", "apply"],
   "skills": "./skills"
 }

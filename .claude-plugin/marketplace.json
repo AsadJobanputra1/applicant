@@ -10,16 +10,13 @@
   "plugins": [
     {
       "name": "applicant",
-      "source": {
-        "source": "local",
-        "path": "/Users/asadjobanputra/Code/applicant-claude-skills"
-      },
+      "source": "./",
       "description": "AI-powered job search, resume tailoring, and cover letter writing",
       "version": "0.1.0-dev",
       "author": {
         "name": "Applicant"
       },
-      "license": "MIT",
+      "license": "AGPL-3.0",
       "keywords": ["job-search", "resume", "cover-letter", "career"],
       "category": "productivity"
     }
