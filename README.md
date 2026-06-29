@@ -29,11 +29,13 @@ All skills share a `~/.applicant/` directory for personal files. Each job applic
 
 ## Installation
 
-### Option A: Local Development (recommended for testing)
+### Option A: Claude Code (CLI)
 
-```bash
-claude plugin marketplace add AsadJobanputra1/applicant
-claude plugin install applicant@applicant
+In a Claude Code session, add this repo as a marketplace and install the plugin:
+
+```
+/plugin marketplace add AsadJobanputra1/applicant
+/plugin install applicant@applicant
 ```
 
 Then run setup:
@@ -42,14 +44,19 @@ Then run setup:
 /applicant:setup
 ```
 
+> Prefer the terminal? The same steps work as `claude plugin marketplace add AsadJobanputra1/applicant` and `claude plugin install applicant@applicant`.
+
 ### Option B: Claude Cowork (desktop app)
 
+No zip needed — install straight from this GitHub repo:
+
 1. Download [Claude Cowork](https://claude.com/product/cowork) if you haven't already
-2. Zip the plugin folder: `zip -r applicant.zip applicant/`
-3. In Cowork, go to **Plugins** (left sidebar) and click the **+** button
-4. Select **Upload plugin**
-5. Drag and drop the zip file, then click **Upload**
-6. Run `/applicant:setup` to get started
+2. Click the **+** button and select **Plugins**
+3. Add the marketplace: `AsadJobanputra1/applicant` (or paste `https://github.com/AsadJobanputra1/applicant`)
+4. Find **applicant** in the list and click **Install**
+5. Run `/applicant:setup` to get started
+
+> **Offline / private fork?** You can still install from a local folder instead: `zip -r applicant.zip applicant/`, then in **+ → Plugins** choose **Upload plugin** and drop in the zip.
 
 ### After installing
 
