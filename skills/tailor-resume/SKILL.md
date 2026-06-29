@@ -184,29 +184,41 @@ The subagent reviews the resume cold as a skeptical recruiter (7-second scan, li
 
 ### Step 3d: Close Gaps, Re-Score, and Present (MANDATORY)
 
+Step 3d's gap and cut decisions require the **user**, so they run as **two separate, sequential interactions** — never combined into one message (a user scanning a single blob approves one and skips the other). Do Interaction 1 (gaps) first; only after it is answered, do Interaction 2 (cuts).
+
+> **Who runs Step 3d.** When tailor-resume is run standalone, the main agent runs both interactions. When it is invoked as a background subagent (e.g. by `apply`), the subagent stops after Step 3c and returns the gap list and cut list; the **parent** runs these two interactions, because a background subagent cannot prompt the user.
+
+#### Interaction 1 — Close gaps (free text)
+
 Work the gap list from the recruiter review using the gap-closing loop in `shared/references/match-scoring.md`. For each criterion graded Does-not-Meet or Unknown (especially gaps where a metric or specific evidence is missing):
 
 1. Check `DATA_DIR/profile.md` and `DATA_DIR/job-history.md` for evidence the tailored resume didn't use. If found, weave it into the appropriate bullet and update the resume.
-2. If profile has nothing, ask the user one batched set of targeted questions (one per gap). Example:
+2. If profile has nothing, ask the user one batched set of targeted questions (one per gap), as a normal free-text message. Example:
    ```
    To close 2 gaps the recruiter review flagged:
    1. JD requires "managed teams of 10+". Your resume says "led cross-functional initiatives" but no team size. Have you managed a team of 10+? Where, when, what size, what owned?
    2. JD requires "enterprise B2B SaaS sales". Any direct experience here? Tell me specifics.
    ```
+   End the turn and **wait for the user's answers**. Do not mention or include the cut list in this message.
 3. If the user has the evidence: add it to the resume AND persist it to `DATA_DIR/profile.md` under the relevant role's **Key Accomplishments** section so future tailorings can use it (reuse Step 5 update pattern).
 4. If the user honestly doesn't have it: leave the gap. **Never fabricate.** The accuracy rules above remain binding.
 
-**Then handle the cut list (dilution candidates).** Present the recruiter review's cut candidates to the user for approval — **batched in the same message as the gap questions above** so the user answers everything in one pass. Example:
+If there are **no gaps**, skip Interaction 1 and go straight to Interaction 2.
 
-```
-The recruiter review also flagged 2 bullets that may be hurting you — they read as
-individual-contributor work for a leadership role and don't prove any requirement:
-  a. "Cut QA cycle from 9 weeks to 1 week by standing up automated test suites"
-  b. "Co-invented 3 U.S. patents"
-Remove these, keep them, or move them to an older role?
-```
+#### Interaction 2 — Approve cuts (multiple choice)
 
-Apply only the cuts the user approves. Never cut a bullet that proves a requirement — if the user wants to keep a flagged bullet, keep it. If only cut candidates exist (no gaps), present just the cut list; if neither exists, skip this interaction.
+**Only after the gap answers from Interaction 1 are applied**, present the recruiter review's cut candidates (dilution bullets) for approval using the **`AskUserQuestion`** tool — one question per cut candidate, so each is a distinct, un-skippable choice:
+
+- `header`: a short chip like `"Bullet 1"`, `"Bullet 2"`.
+- `question`: the **verbatim bullet** plus the one-line "why it hurts" from `coverage.md`.
+- `multiSelect: false`.
+- **Options (exactly two):**
+  - `"Cut (Recommended)"` — description: the recruiter review flagged this bullet as dilution; removing it is recommended.
+  - `"Keep"` — description: leave the bullet as-is in the resume.
+
+`AskUserQuestion` allows at most **4 questions per call**. If there are more than 4 cut candidates, issue additional `AskUserQuestion` calls in batches of 4.
+
+Apply each result: `Cut` → remove the bullet; `Keep` → leave it. Never cut a bullet that proves a requirement — if such a bullet was flagged, default to keeping it. If there are **no cut candidates**, skip Interaction 2 entirely.
 
 Re-score after revision and rewrite `DATA_DIR/jobs/[folder]/coverage.md` with the updated determinations, percentages, and remaining dilution candidates (if any).
 
@@ -234,7 +246,7 @@ After the markdown resume is finalized, produce a `.docx` per `shared/references
 1. Build `DATA_DIR/jobs/[folder]/resume.data.json` from the markdown sections.
 2. Resolve template: `DATA_DIR/templates/resume-template.docx` if present, otherwise `--no-template`.
 3. Run `python3 <plugin>/shared/scripts/render_docx.py` to produce `[First Last] - [Role] - [Company].docx` in the job folder.
-4. Report the file path to the user.
+4. Report the file path to the user. If the script printed `Template render failed (...); falling back to ATS-safe builder`, the user's `resume-template.docx` is broken — tell them the output used the default layout (not their template) and to re-run `/applicant:setup` Step 4.5 to rebuild and verify the template.
 
 ### Step 4: Iterate
 

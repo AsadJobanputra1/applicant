@@ -90,6 +90,61 @@ Place the inner `{%p %}` paragraph in your template, styled as a bullet list ite
 
 See https://docxtpl.readthedocs.io/ for full tag syntax.
 
+## Building a template from a user's resume (setup Step 4.5)
+
+When a user uploads a styled `.docx`, convert it into the template above so tailored resumes
+inherit their fonts/styles/layout. Conversion is **Claude-driven and verified** — never regex
+guessing — via `shared/scripts/make_template.py`:
+
+1. **Inspect**: `make_template.py --inspect SOURCE.docx` prints `[{index, text, style}]` per
+   paragraph. Claude reads this to classify the layout.
+2. **Map + build**: `make_template.py --map SOURCE.docx OUTPUT.docx MAP.json` applies an explicit
+   `MAP.json` (Claude-authored), editing runs in place so all formatting is preserved.
+3. **Verify**: `verify_template.py OUTPUT.docx [--type resume|cover-letter]` renders the template
+   with bundled sample data and asserts the summary isn't a heading, bullets are a list style, and
+   the job loop expands. It exits non-zero on `FAIL` — fix the map and re-run.
+
+### MAP.json schema
+
+```json
+{
+  "replacements": [
+    {"paragraph": 0, "text": "{{ name }}"},
+    {"paragraph": 1, "text": "{{ contact }}"},
+    {"paragraph": 3, "text": "{{ summary }}", "style": "Normal"},
+    {"paragraph": 5, "runs": [
+      {"index": 0, "text": "{{ job.title }} — {{ job.company }}"},
+      {"index": 1, "text": "  ({{ job.location }} | {{ job.dates }})"}
+    ]},
+    {"paragraph": 6, "text": "{{ b }}"}
+  ],
+  "loops": [
+    {"for": "{%p for job in jobs %}", "endfor": "{%p endfor %}", "before": 5, "after": 6},
+    {"for": "{%p for b in job.bullets %}", "endfor": "{%p endfor %}", "before": 6, "after": 6}
+  ],
+  "delete": [7, 8, 9],
+  "section_headings": [2, 4, 10, 12]
+}
+```
+
+- All indices refer to the original `--inspect` order; the script resolves them to elements
+  before mutating, so they stay stable.
+- `replacements[].text` replaces the whole paragraph (preserves the first run's format + the
+  paragraph style). `replacements[].runs` sets specific runs by index (preserves each run's own
+  bold/italic/font) — use this for the job-title line so "title bold, meta normal" survives.
+- `replacements[].style` (optional) overrides the paragraph's style. **Use `"Normal"` when the
+  source authored a body paragraph (summary, a bullet) in a `Heading *` style** — this is the
+  fix for the heading-font-on-summary bug. The script also prints a `WARNING` whenever a
+  non-heading content field lands on a `Heading *` style.
+- `loops` insert the `{%p ... %}` markers around a representative block (nest the bullet loop
+  inside the job loop). `delete` removes the extra sample jobs/bullets so only the loop body
+  remains. `section_headings` lists real headings so the guardrail doesn't flag them.
+
+`--strip-only SOURCE.docx OUTPUT.docx` is also available for hand-building a template in Word.
+
+**Limitation**: only single-column paragraph layouts are mapped. Resumes built with tables or
+text boxes aren't supported (and break ATS parsers anyway — see constraints below).
+
 ## ATS safety constraints (applies to ALL templates)
 
 - Single column. **No text boxes, no nested tables in the body** — they break parsers.
