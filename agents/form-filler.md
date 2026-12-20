@@ -57,3 +57,8 @@ uploads: [{label, path, ok}]
 errors: [{label, message}]
 page_state: <page title, whether it looks like the review page>
 ```
+
+## Tool notes
+- Take snapshots inside `run` (`page.snapshot()`); a direct `snapshot` call can return only metadata.
+- Ashby shows yes/no questions as bare "Yes"/"No" buttons in question order; read the labels with `page.read()`.
+- Sticky headers can cover fields in full-page screenshots; confirm values from the snapshot text.

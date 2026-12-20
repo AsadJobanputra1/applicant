@@ -106,3 +106,8 @@ Findings applied:
 - Ashby pages need the browser or the public posting API; `read` returned nothing, `evaluate_in_page` worked.
 - Fact check needed to separate title qualifiers in brackets and to match skills by key-word stems.
 - Agents run without the plugin installed by passing the agent file as instructions to a general-purpose subagent; the installed plugin must be updated before the skill text changes reach `/applicant:tailor-resume`.
+
+**2026-12-20, apply to UiPath (Ashby) with form-filler**: one page, filled by the agent in about a minute; 4 consent questions and 1 per-employer question asked in one round; submitted after the user's yes.
+- Direct `snapshot` calls can return metadata only; use `run` with `page.snapshot()`.
+- Ashby yes/no questions appear as bare "Yes"/"No" buttons in order; read labels from page text.
+- Sticky headers hide fields in full-page screenshots; verify values from the snapshot.
