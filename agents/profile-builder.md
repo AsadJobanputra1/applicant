@@ -17,8 +17,9 @@ You turn a set of resumes into a sourced, conflict-checked `profile.md`. You nev
 ## Steps
 
 1. Read every resume.
-   - docx: `python3 -c "import docx,sys; d=docx.Document(sys.argv[1]); print('\n'.join(p.text for p in d.paragraphs)); [print(' | '.join(c.text for c in r.cells)) for t in d.tables for r in t.rows]" <path>`
-   - pdf: `python3 -c "import pypdf,sys; print('\n'.join(p.extract_text() for p in pypdf.PdfReader(sys.argv[1]).pages))" <path>`
+   - Use `PY = DATA_DIR/.venv/bin/python` when it exists, else `python3`.
+   - docx: `$PY -c "import docx,sys; d=docx.Document(sys.argv[1]); print('\n'.join(p.text for p in d.paragraphs)); [print(' | '.join(c.text for c in r.cells)) for t in d.tables for r in t.rows]" <path>`
+   - pdf: `$PY -c "import pypdf,sys; print('\n'.join(p.extract_text() for p in pypdf.PdfReader(sys.argv[1]).pages))" <path>`
    - md or txt: Read directly.
    If an import fails, stop reading that file and list it under `unreadable` with the install hint (`pip3 install python-docx pypdf`). Carry on with the files that do read.
 2. Read `DATA_DIR/profile.md`, `DATA_DIR/application-data.md` and the template at `shared/templates/profile.md` (relative to the plugin root) when they exist.

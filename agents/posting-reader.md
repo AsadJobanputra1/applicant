@@ -2,7 +2,7 @@
 name: posting-reader
 description: Fetches one job posting and turns it into structured files for the tailoring pipeline. Takes a job URL or pasted text plus the JOB folder path, writes posting.md and posting.json, and returns a 3-line summary or needs_paste.
 model: sonnet
-tools: WebFetch, Read, Write, Bash, mcp__browseros-neo__tabs, mcp__browseros-neo__read, mcp__browseros-neo__navigate, mcp__browseros-neo__wait
+tools: WebFetch, Read, Write, Bash, mcp__browseros-neo__tabs, mcp__browseros-neo__read, mcp__browseros-neo__navigate, mcp__browseros-neo__wait, mcp__browseros-neo__evaluate_in_page
 ---
 
 # Posting reader
@@ -20,8 +20,8 @@ If `source` is pasted text, use it as is. The URL line of `posting.md` is then w
 
 If it is a URL:
 
-1. Try WebFetch. If the result is a real job description (duties, requirements), use it.
-2. If the page is empty, a login wall, or needs JavaScript, open it in BrowserOS neo: `tabs` action `new` with the URL, then `read`. Close the tab you opened when you are done, whether it worked or not. Leave tabs you did not open alone.
+1. For Ashby postings, try the public API first: `https://api.ashbyhq.com/posting-api/job-board/<company>` lists jobs with `descriptionPlain`; match the job id from the URL. Otherwise try WebFetch. If the result is a real job description (duties, requirements), use it.
+2. If the page is empty, a login wall, or needs JavaScript, open it in BrowserOS neo: `tabs` action `new` with the URL, then `read`. If `read` returns no text (Ashby and other script-built pages), use `evaluate_in_page` with `document.body.innerText`. Close the tab you opened when you are done, whether it worked or not. Leave tabs you did not open alone.
 3. If both fail, write nothing and return `needs_paste` with one line on what happened.
 
 Aggregator links (Haystack, hiring.cafe, LinkedIn, Indeed) are often a summary of the employer's own page. Look for an "Apply" or "View on company site" link on the page and fetch that instead. Use the employer's page when you find it, and record its URL. If you cannot resolve it, use the aggregator text and its URL.

@@ -53,12 +53,12 @@ STOP = {"and", "the", "for", "with", "tools", "tool", "management", "best", "pra
 
 
 def stem(word):
-    return word[:5]
+    return word[:4]
 
 
 def skill_stems(skill):
     """Key word stems of a skill phrase; every one must appear in a single source."""
-    return {stem(w) for w in squash(skill).split() if len(w) > 2 and w not in STOP}
+    return {stem(w) for w in squash(re.sub(r"\(.*?\)", "", skill)).split() if len(w) > 2 and w not in STOP}
 
 
 def split_items(text):
@@ -191,7 +191,11 @@ def check(tailored_path, data_dir, extra=()):
             add("skill", skill, first_source(sources, lambda t, st=stems: st <= set(map(stem, squash(t).split()))))
 
     for job in jobs:
-        company, title = job["company"], job["title"]
+        company = job["company"]
+        title = re.sub(r"\s*\(.*?\)", "", job["title"]).strip() or job["title"]
+        qualifier = re.findall(r"\((.*?)\)", job["title"])
+        for q in qualifier:
+            add("title note", f"({q}) at {company}", first_source(sources, lambda t, q=q: squash(q) in squash(t)))
         c_key = squash(re.sub(r"\b(inc|ltd|llc|corp|corporation|limited)\b\.?", "", company, flags=re.I))
         add("employer", company, first_source(sources, lambda t: c_key and c_key in squash(t)))
         title_src = first_source(sources, lambda t: squash(title) in squash(t))

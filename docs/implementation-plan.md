@@ -86,5 +86,23 @@ DATA_DIR/
 
 ## Open questions
 - Release: version 2.0.0 (v1.2.0 already existed). Tag `v2.0.0` after a live tailor-resume run with the new agents works.
-- Not yet tested live: a full tailor-resume run with the new agents, the JobEasyApply MCP output shape, the form-filler on a real form.
+- Not yet tested live: the form-filler and account agents on a real form.
 - Remaining: better default .docx design; trimming repeated rules in cover-letter, job-search, network-scan; per-site field memory.
+
+## Live test results
+
+**2026-12-20, Technical Program Manager at UiPath (Ashby)**: 592 s wall clock including one round of 11 questions; about 4 minutes of agent time before questions.
+
+| Version | Keyword | Must-haves (blind) | JobEasyApply ATS | Unverified facts |
+|---|---|---|---|---|
+| base | 21.6% | 69% | 78 | 0 |
+| jobeasy | 32.4% | 75% | 78 | 2 |
+| native, first pass | 48.6% | 81% | 75 | 0 |
+| native, after answers | 67.6% | 100% | 88 | 0 |
+
+Findings applied:
+- JobEasyApply's tailor reports its own before/after (68 to 92) that its scorer does not confirm; its rewrite added unsupported tools and outcomes. Its scores vary a few points between identical calls.
+- The biggest gain came from the user's answers, not the first draft: ask gap questions early.
+- Ashby pages need the browser or the public posting API; `read` returned nothing, `evaluate_in_page` worked.
+- Fact check needed to separate title qualifiers in brackets and to match skills by key-word stems.
+- Agents run without the plugin installed by passing the agent file as instructions to a general-purpose subagent; the installed plugin must be updated before the skill text changes reach `/applicant:tailor-resume`.
