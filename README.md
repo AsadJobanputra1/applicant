@@ -72,9 +72,22 @@ cp /path/to/your/resume.pdf ~/.applicant/resume/
 ## Prerequisites
 
 - [Claude Cowork](https://claude.com/product/cowork) desktop app (optional) **or** [Claude Code CLI](https://claude.ai/code)
-- [Claude in Chrome](https://chromewebstore.google.com/detail/claude-in-chrome) extension (for browser automation)
-- Chrome browser running with the extension active
+- [BrowserOS neo](https://www.browseros.com) running (for browser automation), connected to Claude Code with:
+  ```bash
+  claude mcp add --transport http --scope user browseros-neo http://127.0.0.1:9010/mcp
+  ```
+- The plugin ships the JobEasyApply MCP server (`.mcp.json`), used for a second tailoring opinion. It receives the base resume text.
 - Python 3 with `docxtpl` and `python-docx` (for `.docx` output): `pip3 install docxtpl python-docx`
+
+## Resume Tailoring Flow
+
+`/applicant:tailor-resume` runs a pipeline of focused agents (see `agents/`):
+
+1. **posting-reader** extracts the requirements from the job posting.
+2. **tailor** (native) and **jobeasy-runner** (JobEasyApply `tailor_resume_sections`) run in parallel.
+3. **scorer** scores each version by keyword coverage.
+4. A fact check flags numbers, companies, titles and dates not found in the allowed facts.
+5. The version with the highest keyword score wins; all versions and the comparison are kept in the job folder.
 
 ## File Structure
 
@@ -96,9 +109,19 @@ applicant/
 │       ├── docx-output.md              # How to produce a polished .docx
 │       ├── env.md                      # Data directory resolution + path manifest schema
 │       ├── prerequisites.md            # Prerequisites checking by skill
-│       ├── browser-setup.md            # Browser automation setup sequence
-│       ├── ats-patterns.md            # ATS navigation patterns (Greenhouse, Lever, Workday)
+│       ├── browser-setup.md            # BrowserOS neo usage
+│       ├── ats-patterns.md            # ATS navigation patterns (Greenhouse, Lever, Workday, UKG, Oracle HCM)
 │       └── priority-hierarchy.md       # Instruction priority hierarchy
+├── agents/                             # Focused subagents (own context window each)
+│   ├── posting-reader.md
+│   ├── tailor.md
+│   ├── jobeasy-runner.md
+│   ├── scorer.md
+│   ├── form-filler.md
+│   ├── account-creator.md
+│   ├── account-verifier.md
+│   └── profile-builder.md
+├── .mcp.json                           # JobEasyApply MCP server
 ├── skills/
 │   ├── setup/
 │   │   ├── SKILL.md

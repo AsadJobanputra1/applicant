@@ -50,24 +50,25 @@ Extract search terms from:
 
 ### Step 2: Browser Search
 
-Use Claude in Chrome MCP tools per `shared/references/browser-setup.md`, navigating to https://hiring.cafe. For each search term, enter the query and apply relevant filters (date posted, location, etc.).
+Use BrowserOS neo tools per `shared/references/browser-setup.md`, navigating to https://hiring.cafe. For each search term, enter the query and apply relevant filters (date posted, location, etc.).
 
-**Extracting results — IMPORTANT:** Do NOT use `get_page_text` on hiring.cafe or any large job listing page. It returns the entire page content and will blow out the context window.
+**Extracting results — IMPORTANT:** Do NOT use `read` on hiring.cafe or any large job listing page. It returns the entire page content and will blow out the context window.
 
-Instead, extract job listings using `javascript_tool` to pull only structured data:
+Instead, extract job listings with `run`, using page.read and filtering the result to only the listing rows:
 
 ```javascript
-// Extract visible job listing data from the page
-Array.from(document.querySelectorAll('[class*="job"], [class*="listing"], [class*="card"], tr, [role="listitem"]'))
-  .slice(0, 50)
-  .map(el => el.innerText.trim())
+// Inside a run script: read the page, keep only listing-sized blocks
+const text = await page.read();
+return text.split(/\n{2,}/)
+  .map(t => t.trim())
   .filter(t => t.length > 20 && t.length < 500)
-  .join('\n---\n')
+  .slice(0, 50)
+  .join('\n---\n');
 ```
 
-If that selector doesn't match, take a screenshot to understand the page structure, then write a targeted JS selector for the specific site. The goal is to extract just the listing rows (title, company, location, salary) — never the full page.
+If that doesn't isolate the rows, take a `screenshot` or `snapshot` to understand the page structure, then adjust the filter. The goal is to extract just the listing rows (title, company, location, salary) — never the full page into context.
 
-As a fallback, use `read_page` (NOT `get_page_text`) and scan for listing elements.
+As a fallback, use `grep` for the title keywords instead of `read`.
 
 **Note:** Hiring.cafe is just our search tool. Don't share hiring.cafe links with the user — you'll resolve direct employer URLs for the top matches in Step 5.
 
@@ -92,7 +93,7 @@ Append ALL jobs to `DATA_DIR/job-history.md`:
 For each **High-fit** job:
 1. Click through the hiring.cafe listing to reach the actual employer careers page
 2. Capture the direct employer URL for the job posting
-3. Extract the job description using `javascript_tool` to pull the posting content (e.g. `document.querySelector('[class*="description"], [class*="content"], article, main')?.innerText`). Do NOT use `get_page_text` — employer pages often have huge footers, navs, and related listings that bloat the output and can blow out the context window.
+3. Extract the job description with `run` (page.read, then keep only the posting section), or `WebFetch` if the page is public and static. Do NOT dump the whole page with `read` — employer pages often have huge footers, navs, and related listings that bloat the output and can blow out the context window.
 4. Save to `DATA_DIR/jobs/[company-slug]-[date]/posting.md` with the employer URL at the top
 
 For **Medium-fit** jobs, try to resolve the employer URL but don't save the full posting.
@@ -159,7 +160,7 @@ Add to `~/.claude/settings.json`:
       "Write(~/.applicant/**)",
       "Edit(~/.applicant/**)",
       "Bash(crontab *)",
-      "mcp__claude-in-chrome__*"
+      "mcp__browseros-neo__*"
     ]
   }
 }

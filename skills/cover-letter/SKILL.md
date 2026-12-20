@@ -7,6 +7,8 @@ argument-hint: "job URL, or 'last' to use the most recent job"
 # Cover Letter Skill
 
 > **Priority hierarchy**: See `shared/references/priority-hierarchy.md` for conflict resolution.
+>
+> **Saving answers**: Save everything the user tells you and resolve conflicting facts per `shared/references/saving-answers.md`.
 
 Write natural, persuasive cover letters that sound like a real professional wrote them.
 
@@ -46,7 +48,7 @@ Resolve the data directory, then check prerequisites per `shared/references/prer
 **If `$ARGUMENTS` is a URL:**
 - Check if a job folder already exists for this company in `DATA_DIR/jobs/`
 - If yes, read the existing `posting.md` and `resume.md`
-- If no, use Claude in Chrome MCP tools to fetch the job posting per `shared/references/browser-setup.md`
+- If no, use `WebFetch` (or BrowserOS neo tools for pages needing JavaScript or a login) to fetch the job posting per `shared/references/browser-setup.md`
 - Save the posting to `DATA_DIR/jobs/[company-slug]-[date]/posting.md` if not already saved
 
 If the page can't be loaded, ask the user to paste the job description directly.
@@ -127,7 +129,7 @@ Add to `~/.claude/settings.json`:
       "Read(~/.applicant/**)",
       "Write(~/.applicant/**)",
       "Edit(~/.applicant/**)",
-      "mcp__claude-in-chrome__*"
+      "mcp__browseros-neo__*"
     ]
   }
 }

@@ -1,0 +1,45 @@
+{
+ "name": "Jordan Tester",
+ "contact": "San Francisco, CA | jordan.tester@example.com | 555-0100",
+ "summary": "Product leader with 10 years building data products. Runs continuous discovery for analytics teams.",
+ "jobs": [
+  {
+   "title": "VP of Product",
+   "company": "Northwind Analytics",
+   "location": "San Francisco, CA",
+   "dates": "2022 - Present",
+   "bullets": [
+    "Led a 30-person product org and grew ARR from $5M to $40M in 20 months.",
+    "Launched a self-serve onboarding flow that cut time-to-value from 12 days to 2."
+   ]
+  },
+  {
+   "title": "Senior Product Manager",
+   "company": "Cirrus Cloud",
+   "location": "Remote",
+   "dates": "2018 - 2022",
+   "bullets": [
+    "Shipped usage-based pricing that lifted net revenue retention by 11 points.",
+    "Owned the billing platform serving 40k customers at 99.98% uptime."
+   ]
+  }
+ ],
+ "skills": [
+  {
+   "category": "Product",
+   "items": "Roadmapping, Discovery, Pricing, Experimentation"
+  },
+  {
+   "category": "Technical",
+   "items": "SQL, Python, Amplitude, Figma, Looker"
+  }
+ ],
+ "education": [
+  {
+   "degree": "BSc Computer Science",
+   "school": "University of Texas",
+   "year": "2010"
+  }
+ ],
+ "extras": []
+}

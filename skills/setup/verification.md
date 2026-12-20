@@ -58,23 +58,18 @@ ls -l /tmp/_verify.docx && rm -f /tmp/_verify.json /tmp/_verify.docx
 the script auto-falls back to the ATS-safe builder, so a failure here means a real
 environment problem (missing deps from step 2).
 
-## 4. Browser extension (Claude in Chrome)
+## 4. Browser (BrowserOS neo)
 
 Required by `job-search`, `apply`, `network-scan`, and the browser-fetch paths in
 `tailor-resume`, `cover-letter`, and `score-match`.
 
 Manual checklist:
-- [ ] Chrome is running.
-- [ ] The **Claude in Chrome** extension is installed and enabled
-      (https://chromewebstore.google.com/detail/claude-in-chrome).
-- [ ] You're signed in to the extension with the **same account** as Claude Code.
-- [ ] The extension has site permission for the page you'll automate (refresh after granting).
-- [ ] First-time only: Chrome was restarted so the native host registered.
+- [ ] BrowserOS neo is running and connected to Claude Code (see `shared/references/browser-setup.md`).
+- [ ] `claude mcp list` shows `browseros-neo` as connected.
 
-Live check (from within a skill session): call `tabs_context_mcp`.
-- **Pass:** it returns tab context without an error.
-- **Fail:** "Browser extension is not connected" → work through the troubleshooting
-  checklist in `shared/references/browser-setup.md` ("Browser won't connect").
+Live check (from within a skill session): call the BrowserOS neo `tabs` tool with action `list`.
+- **Pass:** it lists tabs without an error.
+- **Fail:** the tools are missing or report `browser session not connected` → follow "If the browser is not connected" in `shared/references/browser-setup.md`.
 
 ## 5. Expected result
 
@@ -83,7 +78,7 @@ Live check (from within a skill session): call `tabs_context_mcp`.
 | Data files | `resume/` non-empty, `env.md` present |
 | Python deps | `import docxtpl, docx` prints `ok` |
 | docx render | `_verify.docx` produced |
-| Browser extension | `tabs_context_mcp` connects |
+| Browser | BrowserOS neo `tabs` list works |
 
 All four green → every Applicant skill (markdown, `.docx`, and browser-driven) should run.
 Greens 1–3 only → markdown and `.docx` work; browser skills will fail until the extension

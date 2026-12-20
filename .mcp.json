@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "jobeasyapply": {
+      "type": "http",
+      "url": "https://api.jobeasyapply.com/mcp"
+    }
+  }
+}

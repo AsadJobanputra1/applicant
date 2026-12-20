@@ -12,7 +12,7 @@ Write natural, persuasive cover letters tailored to specific job postings. Works
 ## Prerequisites
 
 1. [Claude Code CLI](https://claude.ai/code) installed
-2. [Claude in Chrome](https://chromewebstore.google.com/detail/claude-in-chrome) extension installed
+2. BrowserOS neo installed and connected (for fetching job postings)
 3. Resume and profile set up via `/applicant:setup`
 
 ## Usage

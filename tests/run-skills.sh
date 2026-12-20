@@ -89,7 +89,7 @@ run_one() {
 
   local args=(-p "$prompt" --plugin-dir "$PLUGIN_DIR" --add-dir "$DATA_DIR"
               --dangerously-skip-permissions
-              --disallowedTools "mcp__claude-in-chrome__*" "WebFetch" "WebSearch"
+              --disallowedTools "mcp__browseros-neo__*" "WebFetch" "WebSearch"
               --output-format text)
   [ -n "$model" ] && args+=(--model "$model")
 

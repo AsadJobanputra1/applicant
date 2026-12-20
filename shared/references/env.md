@@ -12,6 +12,10 @@ directory first, then read `DATA_DIR/env.md` for paths instead of re-deriving th
    - **setup skill**: this is a fresh setup — create it in Step 1
    - **all other skills**: tell the user to run `/applicant:setup` first, then stop
 
+## Confirm the Data Directory
+
+Tell the user which directory is in use and whose data it is (name from `profile.md` or `application-data.md`), for example: "Using /path/.applicant (Jane Doe)." If the request names a different person, stop and ask. A `.applicant/` in the working directory takes priority over `~/.applicant/`, so a nested working directory can select a different applicant.
+
 ## Ephemeral Session Warning
 
 If no folder is selected (i.e. the working directory looks like an ephemeral session path such as `/sessions/...`), stop and tell the user:

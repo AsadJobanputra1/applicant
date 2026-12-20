@@ -1,7 +1,7 @@
 ---
 name: jobsearch-telegram
 description: Poll Telegram for job search messages — apply to jobs, search for roles, check status, all via chat
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__read_page, mcp__claude-in-chrome__find, mcp__claude-in-chrome__form_input, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__upload_image, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__read_console_messages
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch, mcp__browseros-neo__name_session, mcp__browseros-neo__tabs, mcp__browseros-neo__navigate, mcp__browseros-neo__snapshot, mcp__browseros-neo__act, mcp__browseros-neo__read, mcp__browseros-neo__grep, mcp__browseros-neo__run, mcp__browseros-neo__upload, mcp__browseros-neo__screenshot, mcp__browseros-neo__request_human_help, mcp__browseros-neo__await_human_help
 ---
 
 # Job Search Telegram Polling
@@ -350,7 +350,7 @@ Add to `~/.claude/settings.json`:
       "Write(~/.applicant/**)",
       "Edit(~/.applicant/**)",
       "Read(~/.claude/skills/**)",
-      "mcp__claude-in-chrome__*"
+      "mcp__browseros-neo__*"
     ]
   }
 }

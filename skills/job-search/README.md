@@ -8,13 +8,12 @@ An automated job search skill that uses browser automation to find and evaluate 
 - **Smart filtering** based on your preferences (salary, location, dealbreakers)
 - **Job history tracking** to avoid showing duplicates
 - **Learning from feedback** - refine preferences over time
-- **Browser automation** via Claude in Chrome MCP
+- **Browser automation** via BrowserOS neo MCP
 
 ## Prerequisites
 
 1. [Claude Code CLI](https://claude.ai/code) installed
-2. [Claude in Chrome](https://chromewebstore.google.com/detail/claude-in-chrome) extension installed
-3. Chrome browser running with the extension active
+2. BrowserOS neo installed and running, connected with `claude mcp add --transport http --scope user browseros-neo http://127.0.0.1:9010/mcp`
 
 ## Installation
 
@@ -128,7 +127,7 @@ To run daily at 9am:
 (crontab -l 2>/dev/null; echo "0 9 * * * cd ~ && claude -p '/job-search' >> ~/.claude/skills/job-search/logs/cron.log 2>&1") | crontab -
 ```
 
-**Note**: Requires Chrome to be running with Claude in Chrome extension active.
+**Note**: Requires BrowserOS neo to be running.
 
 ## Troubleshooting
 
@@ -136,7 +135,7 @@ To run daily at 9am:
 Ensure all permissions are in `~/.claude/settings.json` (see Installation step 3).
 
 ### Browser not responding
-Make sure Chrome is running and Claude in Chrome extension is active.
+Make sure BrowserOS neo is running and connected (`browseros-neo` MCP server).
 
 ### No jobs found
 - Check that hiring.cafe is accessible

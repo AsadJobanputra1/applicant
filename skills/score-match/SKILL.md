@@ -7,6 +7,8 @@ argument-hint: "job URL, 'last' to use most recent job, or empty to pick interac
 # Match Score Skill
 
 > **Priority hierarchy**: See `shared/references/priority-hierarchy.md` for conflict resolution.
+>
+> **Saving answers**: Save everything the user tells you and resolve conflicting facts per `shared/references/saving-answers.md`.
 
 Grade a resume against a job description the way modern AI-assisted application review (Ashby and similar) actually evaluates it: criterion by criterion, evidence-based, binary determinations. Then close the gaps.
 
@@ -29,28 +31,13 @@ Resolve the data directory and read its path manifest using `shared/references/e
 Per `shared/references/prerequisites.md`. Resume is required; tailored resume in the job folder is preferred but not required (fall back to the base resume).
 
 ### Step 1: Resolve target job
+- URL: find or create the job folder; run the `posting-reader` agent if `posting.json` is missing.
+- `last` or empty: the most recently modified folder in `DATA_DIR/jobs/`.
 
-**If `$ARGUMENTS` is a URL:**
-- Find or create the job folder. If `posting.md` is missing, fetch it via Claude in Chrome MCP per `shared/references/browser-setup.md` and save it.
+Resume to score: `JOB/resume.data.json` if tailored, otherwise `DATA_DIR/resume/base.data.json`. Say which.
 
-**If `$ARGUMENTS` is "last" or empty:**
-- Find the most recently modified folder in `DATA_DIR/jobs/`.
-- Load `posting.md`.
-
-**Resume selection** (in order):
-1. `DATA_DIR/jobs/[folder]/resume.md` — tailored, if present
-2. `DATA_DIR/resume/<base resume>` — base resume
-
-Note in the output which resume was scored.
-
-### Step 2: Score, close gaps, re-score
-
-Run the full scoring procedure in `shared/references/match-scoring.md` — it is the single
-source of truth. That procedure covers everything: extract Must-Have / Nice-to-Have criteria,
-grade each criterion (**Meets / Does not Meet / Unknown**) with verbatim evidence bullets,
-compute the Must-Have and Overall Match %, write `DATA_DIR/jobs/[folder]/coverage.md`, run the
-gap-closing loop (persisting any new evidence to `profile.md` Key Accomplishments), and
-re-score. Do not re-derive the model here; follow that file.
+### Step 2: Score
+Put the resume under `JOB/candidates/<tailored|base>/resume.data.json` if it is not there, run the `scorer` agent, then `shared/scripts/compare_candidates.py JOB --data-dir DATA_DIR`. Show the table from `comparison.md` (keyword coverage, must-haves, facts to review) and the missing keywords and unmet must-haves. Ask the user about gaps they may be able to fill and save the answers per `shared/references/saving-answers.md`.
 
 ### Step 3: Recommend
 
@@ -89,7 +76,7 @@ Add to `~/.claude/settings.json`:
       "Read(~/.applicant/**)",
       "Write(~/.applicant/**)",
       "Edit(~/.applicant/**)",
-      "mcp__claude-in-chrome__*"
+      "mcp__browseros-neo__*"
     ]
   }
 }

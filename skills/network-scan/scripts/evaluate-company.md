@@ -11,8 +11,8 @@ You will receive:
 
 ## Setup
 
-1. Call `tabs_context_mcp` to get browser state
-2. Call `tabs_create_mcp` to create your own browser tab
+1. Call `tabs` action `list` to get browser state
+2. Call `tabs` action `new` to create your own browser tab (see `shared/references/browser-setup.md`)
 3. Process each company in your batch using that tab
 
 ## Evaluation Process (per company)

@@ -7,6 +7,8 @@ argument-hint: "'interview' to skip to the interview portion"
 # Setup Skill
 
 > **Priority hierarchy**: See `shared/references/priority-hierarchy.md` for conflict resolution.
+>
+> **Saving answers**: Save everything the user tells you and resolve conflicting facts per `shared/references/saving-answers.md`.
 
 One-time onboarding that ensures all your data is in place before using the other skills.
 
@@ -36,7 +38,7 @@ Resolve the data directory and read its path manifest using `shared/references/e
 
 Resolve the data directory, then check which of these exist and have real content (not just templates): resume, preferences, linkedin-contacts.csv, profile.md.
 
-Beyond the data files, setup also confirms two **runtime prerequisites** that can't be verified from the filesystem — the Python `.docx` dependencies and the Claude in Chrome extension. These are handled in Step 4.7. See `skills/setup/verification.md` for the full standalone checklist (useful during testing).
+Beyond the data files, setup also confirms two **runtime prerequisites** that can't be verified from the filesystem — the Python `.docx` and PDF dependencies and the BrowserOS neo browser. These are handled in Step 4.7. See `skills/setup/verification.md` for the full standalone checklist (useful during testing).
 
 If `$ARGUMENTS` is "interview", skip to Step 3 (but check that a resume exists first).
 
@@ -48,7 +50,7 @@ Ask the user to provide their resume. Accept:
 - A file path (copy it into `DATA_DIR/resume/`)
 - Pasted text (save as `DATA_DIR/resume/resume.md`)
 
-Confirm it was saved and briefly summarize what you see (name, most recent role, number of roles).
+Then run the `profile-builder` agent with `DATA_DIR` and the resume paths. It drafts `profile.md`, writes `DATA_DIR/resume/base.data.json`, and returns conflicts between resumes and up to 10 questions. Summarize what it found (name, most recent role, number of roles, conflicts).
 
 ### Step 2: Preferences
 
@@ -162,47 +164,9 @@ Confirm it was saved and tell them how many contacts were imported. If they skip
 
 ### Step 4: Work History Interview
 
-Have a conversational interview to build a work history profile. Go through each role on the resume, most recent first. For each role, ask:
+Start from the conflicts and questions `profile-builder` returned (`DATA_DIR/profile-questions.md`). Settle conflicts first (titles, employers, dates, which projects were clients), then ask about the most recent roles: what the role covered, the biggest results with numbers, team size, budgets, vendors, tools. Ask in batches of 3 to 5 questions; several rounds are fine.
 
-1. "Tell me about [Company] — what did they do, and what was your role really about?"
-2. "What were your biggest accomplishments? Let's get specific with numbers if you have them."
-3. "Anything else — challenges, team building, why you moved on?"
-
-**Keep it conversational.** Follow up when answers are vague ("Do you remember roughly what the numbers were?"), but don't interrogate. Spend more time on recent/impactful roles, less on older ones.
-
-After the interview, save the profile to `DATA_DIR/profile.md` using this structure:
-
-```markdown
-# Work History Profile
-
-*Last updated: [DATE]*
-
-## Candidate Overview
-**Name**: [Name]
-**Core expertise**: [2-3 sentences]
-**Career throughline**: [narrative arc]
-
----
-
-## Role: [Title] at [Company]
-**Dates**: [Start - End]
-**Company context**: [what they do, stage, size]
-
-### Key Accomplishments
-1. **[Headline]**: [Situation → Action → Result with metrics]
-2. **[Headline]**: [Situation → Action → Result with metrics]
-
-### Other Details
-- Team/leadership: [details]
-- Tools/methods: [details]
-- Why they left: [context]
-
----
-
-## Cross-Role Patterns
-**Superpower**: [what they do best]
-**Recurring themes**: [patterns across roles]
-```
+Save each answer to `profile.md` as it arrives, per `shared/references/saving-answers.md`, and have `profile-builder` refresh `base.data.json` if a title, employer or date changed. Follow-up questions are fine when an answer is vague; spend less time on older roles.
 
 ### Step 4.5: DOCX Template (optional)
 
@@ -217,7 +181,7 @@ verification render catches style bugs before the template is saved. Do NOT use 
 If yes:
 
 1. **Check deps.** `python3 -c "import docxtpl, docx"`. If it fails, instruct the user to run
-   `pip3 install docxtpl python-docx`, then continue.
+   `pip3 install docxtpl python-docx pypdf`, then continue.
 
 2. **Inspect the source layout.** Run:
    ```bash
@@ -281,20 +245,13 @@ Confirm the two runtime prerequisites the other skills depend on. Both checks ar
 
 If either fails, tell the user:
 
-> "`.docx` output needs two Python packages. Run: `pip3 install docxtpl python-docx`. Until then, tailored resumes and cover letters will still be produced as markdown, just not as `.docx`."
+> "`.docx` output needs two Python packages. Run: `pip3 install docxtpl python-docx pypdf`. Until then, tailored resumes and cover letters will still be produced as markdown, just not as `.docx`."
 
 (This matches the install hint `render_docx.py` already prints on `ImportError`.)
 
-**Claude in Chrome extension** (needed for browser automation):
+**BrowserOS neo** (needed for job search, applying and pages that need a login):
 
-The `job-search`, `apply`, and `network-scan` skills — plus the browser-fetch paths in `tailor-resume`, `cover-letter`, and `score-match` — drive a real Chrome window through the **Claude in Chrome** extension. It must be installed and connected:
-
-1. Install it from https://chromewebstore.google.com/detail/claude-in-chrome
-2. Sign in to the extension with the **same account** as Claude Code.
-3. Grant the extension permission for the site when prompted (refresh the page after granting).
-4. First-time setup: restart Chrome so the native host registers.
-
-Optionally verify the connection now by calling `tabs_context_mcp`. If it connects, tell the user the browser is ready. If it fails, point them to the "Browser won't connect" checklist in `shared/references/browser-setup.md` and let them continue — they can connect later before running a browser skill.
+Check that `mcp__browseros-neo__*` tools are available. If not, give the user the connection steps in `shared/references/browser-setup.md`. Also check `pypdf` (`python3 -c "import pypdf"`), which the fact check uses to read PDF resumes. Neither blocks onboarding.
 
 ### Step 5: Write the Path Manifest
 
@@ -319,8 +276,8 @@ You're all set! Here's what we have:
 - LinkedIn Contacts: [number] imported (or "skipped")
 - Work History Profile: [number of roles covered]
 - DOCX Template: [configured / using default]
-- Dependencies: [docxtpl + python-docx OK / run: pip3 install docxtpl python-docx]
-- Browser extension: [connected / install at chromewebstore.google.com/detail/claude-in-chrome]
+- Dependencies: [docxtpl + python-docx OK / run: pip3 install docxtpl python-docx pypdf]
+- Browser: [BrowserOS neo connected / see shared/references/browser-setup.md]
 
 You're ready to use:
 - /applicant:job-search - Find matching jobs

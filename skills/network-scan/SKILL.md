@@ -128,7 +128,7 @@ Each subagent receives:
 - Instructions from `scripts/evaluate-company.md`
 
 Each subagent:
-1. Creates its own browser tab (`tabs_context_mcp` then `tabs_create_mcp`)
+1. Creates its own browser tab (`tabs` action `list`, then `new`)
 2. For each company in its batch:
    a. Navigate to the careers page
    b. Search/browse for roles matching target roles and keywords
@@ -287,7 +287,7 @@ Add to `~/.claude/settings.json`:
       "Read(~/.applicant/**)",
       "Write(~/.applicant/**)",
       "Edit(~/.applicant/**)",
-      "mcp__claude-in-chrome__*"
+      "mcp__browseros-neo__*"
     ]
   }
 }

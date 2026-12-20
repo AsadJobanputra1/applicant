@@ -12,7 +12,7 @@ Create tailored resumes that make you the obvious candidate for any specific job
 ## Prerequisites
 
 1. [Claude Code CLI](https://claude.ai/code) installed
-2. [Claude in Chrome](https://chromewebstore.google.com/detail/claude-in-chrome) extension installed
+2. BrowserOS neo connected (only for postings that need a browser), and the JobEasyApply MCP server from the plugin's `.mcp.json` for the second version
 3. Resume and profile set up via `/applicant:setup`
 
 ## Usage

@@ -1,59 +1,22 @@
-# Browser Automation Setup
+# Browser: BrowserOS neo
 
-Standard sequence for skills that use Claude in Chrome MCP tools to fetch web pages.
+Skills and agents drive web pages through the BrowserOS neo MCP server (`mcp__browseros-neo__*`), a dedicated agent browser that keeps the user's logins. Prefer it over other browser tools. For a plain public page, `WebFetch` is faster; use the browser for pages that need JavaScript, a login or a form.
 
-## Tab Setup
+## Basics
+- Call `name_session` once per task with a short PII-free label.
+- Open your own tab with `tabs` action `new`; leave the user's tabs alone. Close tabs you opened for a quick read.
+- Loop: `snapshot` (refs like `e12`) → `act` (fill a whole form with `fields[]`) → check the returned diff. Refs go stale after the page changes; take a new snapshot.
+- `run` executes a short script against the browser SDK and is the fastest way to do several steps at once. Keep each call under about 30 seconds; split long work.
+- `read` returns the page as markdown; `grep` searches it. Avoid reading whole job-board result pages into context; extract only the rows you need.
+- Uploads: `upload` with the file input's ref (or the pending chooser) and an absolute path.
+- Screenshots: `screenshot` with `fullPage` for review pages.
 
+## When the person must act
+Sign-in, captcha, one-time codes, account creation and unexpected terms go to the user: call `request_human_help` with the page and a one-line reason, then `await_human_help` until it resolves. Do not work around it.
+
+## If the browser is not connected
+If the `mcp__browseros-neo__*` tools are missing, ask the user to start BrowserOS neo and connect it (its MCP address is shown in the app, typically `http://127.0.0.1:9010/mcp`):
 ```
-1. tabs_context_mcp → get browser state
-2. tabs_create_mcp → create a new tab
-3. navigate → target URL
-4. get_page_text → extract page content
+claude mcp add --transport http --scope user browseros-neo http://127.0.0.1:9010/mcp
 ```
-
-## Context Window Safety
-
-**Avoid `get_page_text` on large or dynamic pages** (job boards, search results, listing pages, dashboards). It returns the entire page and can blow out the context window, making the conversation unrecoverable.
-
-Instead, use targeted extraction:
-- `javascript_tool` with a selector to extract only the content you need
-- `read_page` to get structured element refs
-- `get_page_text` is safe only for simple pages with a single article/posting
-
-## Error Handling
-
-### Browser won't connect (`tabs_context_mcp` errors, e.g. "Browser extension is not connected")
-
-This is a connection problem, not a page problem. Do **not** silently retry. Ask the user these two questions first:
-
-> 1. **Is Chrome running?**
-> 2. **Are you signed in to the Claude Chrome extension with the same account as Claude Code?**
-
-If they confirm both and it still fails, walk them through the official checklist (https://support.claude.com/en/articles/12902405-claude-in-chrome-troubleshooting):
-
-- The extension is **installed and enabled**, and you **granted it permission for this site** (refresh the page after granting).
-- You are on an **active paid plan** (Pro, Max, Team, or Enterprise); on Team/Enterprise the admin must enable the extension.
-- **First-time setup:** restart Chrome so the native host registers.
-- **Conflicting tools:** Claude Desktop's "Cowork" feature silently breaks Claude Code's Chrome integration (and vice versa) — close it. Disable other extensions that interfere with page interaction.
-- Make sure Chrome is up to date.
-
-**Retry at most once** after the user confirms a fix. If it still won't connect, **fall back immediately**: ask the user to paste the content (job posting text, etc.) directly so the skill can continue without the browser. Never loop on "please connect Chrome."
-
-### Page problems (browser is connected)
-
-- If `navigate` fails or the page doesn't load, ask the user to paste the content directly.
-- If `get_page_text` returns empty or unusable content, try `read_page` as a fallback, then ask the user to paste if that also fails. (Heavily client-side pages — e.g. Airtable/Notion forms — often yield nothing; go straight to paste.)
-- Do not retry a failing page more than once. Move on and ask the user for the content.
-
-## Uploading Files
-
-To attach a resume/cover-letter file to a form, use `file_upload` (handles PDF and DOCX, not just images):
-
-```
-1. read_page or find → locate the file <input> element ref (do NOT click it; that opens a native picker you can't see)
-2. file_upload → pass the file path + the input ref
-```
-
-`upload_image` is only for screenshots/captured images and drag-and-drop targets.
-
-**Caveat:** `file_upload` only accepts files the session has been shared (attachments, the session's output/upload folders, or folders the user has connected). A path under the user's data directory (e.g. `~/.applicant/...`) may be rejected. If the upload is rejected, fall back to surfacing the file path and asking the user to upload it manually.
+then restart the session. A `browser session not connected` error means the app is closed. Retry once after the user fixes it; otherwise ask them to paste the content.

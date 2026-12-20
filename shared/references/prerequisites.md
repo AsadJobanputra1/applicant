@@ -12,8 +12,13 @@ Check that required data files exist before proceeding. If any required file is 
 | `DATA_DIR/linkedin-contacts.csv` | — | — | — | — | Required | — |
 | `DATA_DIR/application-data.md` | — | — | — | — | — | Created if missing |
 
+## Browser
+
+Skills that browse (job-search, network-scan, apply, cover-letter with a URL) need the BrowserOS neo MCP server (`mcp__browseros-neo__*`). See `shared/references/browser-setup.md`.
+
 ## Failure Messages
 
+- **Browser not connected**: "Start BrowserOS neo and run `claude mcp add --transport http --scope user browseros-neo http://127.0.0.1:9010/mcp`, then restart the session."
 - **Resume missing**: "Run `/applicant:setup` first to upload your resume."
 - **Preferences missing**: "Run `/applicant:setup` first to configure your resume and preferences."
 - **LinkedIn contacts missing**: "No LinkedIn contacts found. Run `/applicant:setup` and import your contacts first."

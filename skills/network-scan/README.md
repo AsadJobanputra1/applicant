@@ -13,9 +13,8 @@ Proactively scan your LinkedIn contacts' companies for job openings that match y
 ## Prerequisites
 
 1. [Claude Code CLI](https://claude.ai/code) installed
-2. [Claude in Chrome](https://chromewebstore.google.com/detail/claude-in-chrome) extension installed
-3. Chrome browser running with the extension active
-4. LinkedIn contacts imported via `/applicant:setup`
+2. BrowserOS neo installed and running, connected with `claude mcp add --transport http --scope user browseros-neo http://127.0.0.1:9010/mcp`
+3. LinkedIn contacts imported via `/applicant:setup`
 
 ## Usage
 
@@ -88,7 +87,7 @@ Tell Claude to update entries:
 Run `/applicant:setup` and import your LinkedIn contacts CSV.
 
 ### Careers pages not resolving
-Make sure Chrome is running and the Claude in Chrome extension is active. Some small companies may not have public careers pages.
+Make sure BrowserOS neo is running and connected. Some small companies may not have public careers pages.
 
 ### Too many companies to scan
 Start with a smaller number: `/applicant:network-scan 10`. Increase once you've confirmed it works.
