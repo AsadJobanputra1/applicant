@@ -68,6 +68,16 @@ DATA_DIR/
 - [x] Record time and question rounds per run in `jobs/<slug>/run.json`.
 - [ ] Trim old prompts: remove repeated MANDATORY lists, keep one rules section.
 
+### Phase 6: dashboard and run debugger (2.1.0)
+- [x] `shared/scripts/trace.py`: append step events to `JOB/trace.jsonl` (run, step, status, agent, model, inputs, outputs, note, data).
+- [x] `shared/references/run-trace.md`: which events tailor-resume and apply write; form-filler returns a source per value.
+- [x] `shared/scripts/build_dashboard.py`: one local HTML page with Applications, Answers, Profile, Runs (comparison, coverage, timeline) and Patterns tabs. Standard library only.
+- [x] `/applicant:dashboard` skill: build and open; `mark <job> <status>` updates `applied.md`.
+- [x] `applied.md` Status starts with Submitted, Interview, Offer, Rejected or Withdrawn.
+- [x] Tests: trace events, dashboard tabs, HTML escaping (tests/run-tailor-script-tests.sh, 11 checks).
+- [ ] Live check: one tailoring run and one application write a full trace.
+- Later: a local server version that can edit answers and statuses.
+
 ## Decisions log
 
 | Date | Decision |
@@ -83,6 +93,7 @@ DATA_DIR/
 | 2026-12-20 | JobEasyApply MCP ships in the plugin's `.mcp.json`. |
 | 2026-12-20 | Recruiter review becomes an on-request "deep review". |
 | 2026-12-20 | Tag `v1.0` marks the version before this rework (bf1ecfb). |
+| 2026-12-20 | Dashboard is a generated static page in `DATA_DIR` (private, no server); the coordinating skill writes the trace, not the agents. |
 
 ## Open questions
 - Release: version 2.0.0 (v1.2.0 already existed). Tag `v2.0.0` after a live tailor-resume run with the new agents works.

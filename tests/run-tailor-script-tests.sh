@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Deterministic, no-API tests for the tailoring scripts: fact_check.py,
-# keyword_score.py and compare_candidates.py, using the fictional Jordan Tester.
+# keyword_score.py, compare_candidates.py, trace.py and build_dashboard.py, using the fictional Jordan Tester.
 #
 # Usage: tests/run-tailor-script-tests.sh
 #
@@ -51,6 +51,52 @@ assert os.path.exists(f"{w}/job/resume.md") and os.path.exists(f"{w}/job/resume.
 log = [json.loads(l) for l in open(f"{w}/data/tailoring-log.jsonl")]
 assert log[-1]["winner"] == "faithful" and log[-1]["seconds"] == 90
 PYEOF
+
+c_bold "5) trace.py appends step events and rejects bad JSON"
+J="$WORK/job"
+"$PY" "$SCRIPTS_DIR/trace.py" "$J" --run tailor --step posting-reader --status start --agent posting-reader --model sonnet
+"$PY" "$SCRIPTS_DIR/trace.py" "$J" --run tailor --step posting-reader --status done --outputs posting.json,posting.md
+"$PY" "$SCRIPTS_DIR/trace.py" "$J" --run tailor --step tailor --status start --agent tailor --model opus
+"$PY" "$SCRIPTS_DIR/trace.py" "$J" --run apply --step form-page --status info \
+  --data '{"page": 1, "fields": [{"label": "Email", "value": "jordan@example.com", "source": "application-data.md"}], "skipped": ["Arbitration agreement"]}'
+if "$PY" "$SCRIPTS_DIR/trace.py" "$J" --run tailor --step x --status info --data '{bad' 2>/dev/null; then
+  bad "accepted invalid --data"; else ok "invalid --data refused"; fi
+"$PY" - "$J/trace.jsonl" <<'PYEOF' && ok "4 events with run, step, status, time" || bad "trace: $(cat "$J/trace.jsonl")"
+import json, sys
+ev = [json.loads(l) for l in open(sys.argv[1])]
+assert len(ev) == 4, len(ev)
+assert all({"ts", "run", "step", "status"} <= set(e) for e in ev)
+assert ev[1]["outputs"] == ["posting.json", "posting.md"] and ev[3]["data"]["page"] == 1
+PYEOF
+
+c_bold "6) build_dashboard.py renders every tab from the data folder"
+mkdir -p "$WORK/data/jobs"
+mv "$J" "$WORK/data/jobs/acme-2026-01-02"
+cat > "$WORK/data/jobs/acme-2026-01-02/applied.md" <<'MDEOF'
+# Application Log
+
+- **Date**: 2026-01-02
+- **ATS**: Greenhouse
+- **Status**: Submitted (confirmation page)
+MDEOF
+"$PY" "$SCRIPTS_DIR/build_dashboard.py" "$WORK/data" >"$WORK/db.json"
+"$PY" - "$WORK" <<'PYEOF' && ok "tabs, job, comparison, unfinished step and form page all shown" || bad "dashboard: $(cat "$WORK/db.json")"
+import json, sys
+w = sys.argv[1]
+info = json.load(open(f"{w}/db.json"))
+assert info["jobs"] == 1 and info["traced_jobs"] == 1 and info["runs"] >= 1, info
+page = open(f"{w}/data/dashboard.html").read()
+for needle in ("id='applications'", "id='answers'", "id='profile'", "id='runs'", "id='patterns'",
+               "acme-2026-01-02", "Submitted", "faithful", "Started but never finished",
+               "tailor › tailor", "Page 1: 1 fields", "Arbitration agreement", "Looker"):
+    assert needle in page, needle
+assert "<script>alert" not in page
+PYEOF
+
+c_bold "7) build_dashboard.py escapes text it reads"
+printf -- '- Evil: <script>alert(1)</script>\n' >> "$WORK/data/application-data.md"
+"$PY" "$SCRIPTS_DIR/build_dashboard.py" "$WORK/data" >/dev/null
+grep -q '<script>alert(1)' "$WORK/data/dashboard.html" && bad "unescaped script tag" || ok "HTML in data escaped"
 
 echo
 [ "$fail" -eq 0 ] && c_green "All $pass checks passed" || { c_red "$fail failed, $pass passed"; exit 1; }

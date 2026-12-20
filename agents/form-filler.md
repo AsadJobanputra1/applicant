@@ -50,8 +50,8 @@ Use the `mcp__browseros-neo__` tools: `snapshot` to read the page, `act` to fill
 Reply with only this and stop. Leave the tab open.
 
 ```yaml
-filled: [{label, value}]
-needs_user: [{label, options, why}]
+filled: [{label, value, source}]   # source: the file and heading the value came from, "user, this run", or "default option"
+needs_user: [{label, options, why}]   # the caller logs these labels as skipped in the trace
 new_answers: [{label, value, where_to_save}]   # caller saves per saving-answers.md
 uploads: [{label, path, ok}]
 errors: [{label, message}]

@@ -12,6 +12,8 @@ Coordinates the stages in `shared/references/tailoring-pipeline.md`; read it for
 
 Record the start time; you will log the total seconds and question rounds at the end.
 
+Write a step trace to `JOB/trace.jsonl` with `SCRIPTS/trace.py --run tailor` around every agent call, script and question round, per `shared/references/run-trace.md`. It feeds the Runs tab of `/applicant:dashboard`.
+
 ## 1. Prepare
 - `DATA_DIR/profile.md` and `DATA_DIR/resume/base.data.json` must exist. If either is missing, run the `profile-builder` agent first (as in `/applicant:setup`).
 - Create `JOB = DATA_DIR/jobs/<company-slug>-<YYYY-MM-DD>/`. If it already has `resume.data.json`, ask whether to reuse it or re-tailor.
@@ -58,7 +60,7 @@ Saved to profile: <list, or "nothing new">
 ```
 All versions stay in `JOB/candidates/` so runs can be compared later (`DATA_DIR/tailoring-log.jsonl`).
 
-Offer `/applicant:cover-letter` or `/applicant:apply` next.
+Offer `/applicant:cover-letter` or `/applicant:apply` next, and `/applicant:dashboard` to see the run.
 
 ## Permissions
 The agents need Read/Write/Edit on the data directory, WebFetch, the BrowserOS neo tools (`mcp__browseros-neo__*`) and the JobEasyApply MCP server that ships in this plugin's `.mcp.json`. JobEasyApply receives the base resume text and the posting.

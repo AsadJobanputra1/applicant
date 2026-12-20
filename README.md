@@ -11,6 +11,7 @@ A helpful Claude Code plugin for job seekers. It searches for jobs, then reviews
 | [Tailor Resume](./skills/tailor-resume/) | `/applicant:tailor-resume` | Create tailored resumes (md + docx) for specific job postings, with Ashby-style match scoring |
 | [Cover Letter](./skills/cover-letter/) | `/applicant:cover-letter` | Write natural, persuasive cover letters (md + docx) |
 | [Score Match](./skills/score-match/) | `/applicant:score-match` | Grade your resume against a JD using Ashby-style criteria, surface gaps, persist new evidence to your profile |
+| [Dashboard](./skills/dashboard/) | `/applicant:dashboard` | One local page with applications and status, saved answers, profile, and a debugger for tailoring and application runs |
 | [Network Scan](./skills/network-scan/) | `/applicant:network-scan` | Scan your contacts' companies for matching job openings |
 | [Apply](./skills/apply/) | `/applicant:apply` | Fill out job applications on Greenhouse, Lever, and Workday |
 | [Telegram Loop](./skills/jobsearch-telegram/) | `/applicant:jobsearch-telegram` | Headless job search assistant via Telegram — apply, search, and check status by chat |
@@ -102,7 +103,9 @@ applicant/
 │   │   └── profile.md                  # Work history profile template
 │   ├── scripts/
 │   │   ├── render_docx.py              # docxtpl renderer + python-docx fallback builder
-│   │   └── make_template.py            # Convert an existing .docx into a Jinja template
+│   │   ├── make_template.py            # Convert an existing .docx into a Jinja template
+│   │   ├── trace.py                    # Append a step event to JOB/trace.jsonl
+│   │   └── build_dashboard.py          # Build DATA_DIR/dashboard.html
 │   └── references/
 │       ├── fit-scoring.md              # Job-fits-candidate scoring (preferences-based)
 │       ├── match-scoring.md            # Ashby-style candidate-fits-job criteria scoring
@@ -110,6 +113,7 @@ applicant/
 │       ├── env.md                      # Data directory resolution + path manifest schema
 │       ├── prerequisites.md            # Prerequisites checking by skill
 │       ├── browser-setup.md            # BrowserOS neo usage
+│       ├── run-trace.md                # What each run logs to trace.jsonl
 │       ├── ats-patterns.md            # ATS navigation patterns (Greenhouse, Lever, Workday, UKG, Oracle HCM)
 │       └── priority-hierarchy.md       # Instruction priority hierarchy
 ├── agents/                             # Focused subagents (own context window each)
@@ -144,6 +148,8 @@ applicant/
 │   │   └── scripts/
 │   ├── score-match/
 │   │   └── SKILL.md
+│   ├── dashboard/
+│   │   └── SKILL.md
 │   └── jobsearch-telegram/
 │       └── SKILL.md
 └── README.md
@@ -164,6 +170,8 @@ applicant/
 ├── company-careers.json                # Cached careers page URLs
 ├── network-scan-history.md             # Running log from network-scan
 ├── application-data.md                # Reusable form field answers
+├── tailoring-log.jsonl                 # One line per tailoring run
+├── dashboard.html                      # Built by /applicant:dashboard
 └── jobs/                               # One folder per application
     ├── google-lead-gpm-2026-02-11/
     │   ├── posting.md                  # Saved job description
@@ -172,6 +180,7 @@ applicant/
     │   ├── cover-letter.md             # Cover letter (markdown)
     │   ├── coverage.md              # Requirement coverage + scorecard + recommendations
     │   ├── [Name] - [Role] - [Company].docx  # Rendered resume
+    │   ├── trace.jsonl                 # Step log of each run (dashboard Runs tab)
     │   └── applied.md                  # Application log (date, ATS, status)
     └── ...
 ```
